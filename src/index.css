@@ -174,10 +174,20 @@ button {
   z-index: 0;
   pointer-events: none;
   background:
+    linear-gradient(180deg, rgba(5, 7, 13, 0.32), transparent 16%, transparent 36%, rgba(5, 7, 13, 0.8) 72%),
+    url("./assets/hockey-portrait.webp") center top / auto 100% no-repeat,
     radial-gradient(120% 60% at 50% -10%, color-mix(in oklab, var(--team) 70%, transparent) 0%, transparent 60%),
     radial-gradient(80% 40% at 100% 0%, color-mix(in oklab, var(--accent) 22%, transparent) 0%, transparent 70%),
     radial-gradient(60% 50% at 0% 100%, rgba(127, 211, 255, 0.07) 0%, transparent 70%),
     #05070d;
+}
+@media (max-aspect-ratio: 9/16) {
+  .arena {
+    background-size: auto, cover, auto, auto, auto;
+  }
+}
+.office-arena-space {
+  height: max(0px, calc(40dvh - 3rem - env(safe-area-inset-top, 0px)));
 }
 .arena::after {
   content: "";
