@@ -31,16 +31,20 @@ export function Menu() {
   if (mode === 'new') return <NewCareer onBack={() => setMode('menu')} />;
 
   return (
-    <div className="fixed inset-0 scroll flex flex-col pt-safe pb-safe">
-      <div className="flex-1 flex flex-col items-center justify-end px-6 pt-[40dvh] pb-5">
-        <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="font-display uppercase text-[46px] leading-none tracking-[0.06em] text-gradient-ice">
+    <div className="fixed inset-0 flex flex-col pt-safe pb-safe overflow-hidden">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 relative">
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} className="relative">
+          <div className="absolute inset-0 blur-3xl rounded-full bg-gold/25 scale-150" />
+          <CupMark size={120} />
+        </motion.div>
+        <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="font-display uppercase text-[46px] leading-none tracking-[0.06em] mt-6 text-gradient-ice">
           NHL GM
         </motion.h1>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="text-muted text-[14.5px] mt-2 text-center">
           Симулятор генерального менеджера · сезон 2026-27
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="w-full max-w-[380px] mt-5 flex flex-col gap-2.5">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="w-full max-w-[380px] mt-10 flex flex-col gap-2.5">
           {last && (
             <button onClick={() => open(last.id)} className="press glass rounded-3xl p-3.5 flex items-center gap-3 text-left">
               <TeamLogo id={last.team} size={44} />

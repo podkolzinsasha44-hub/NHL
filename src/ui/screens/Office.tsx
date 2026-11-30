@@ -55,7 +55,6 @@ export function Office() {
         </button>
       }
     >
-      <div className="office-arena-space" aria-hidden="true" />
       {/* Hero */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4 pt-1 pb-4">
         <div className="relative">
