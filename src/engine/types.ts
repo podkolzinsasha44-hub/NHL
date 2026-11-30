@@ -210,6 +210,8 @@ export interface Game {
   special?: 'classic' | 'allstar' | 'stadium';
 }
 
+export type SnapshotScore = [home: number, away: number, overtime: 'OT' | 'SO' | null];
+
 export interface PlayoffSeries {
   id: string;
   round: number;

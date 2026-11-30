@@ -20,6 +20,7 @@ export function Menu() {
   const [mode, setMode] = useState<'menu' | 'new'>('menu');
   const [loadOpen, setLoadOpen] = useState(false);
   const loading = useGame((s) => s.loading);
+  const snapshot = useGame((s) => s.world?.meta.snapshot);
   const open = useGame((s) => s.open);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -87,7 +88,7 @@ export function Menu() {
         )}
       </div>
       <div className="text-center text-[11px] text-faint px-6 pb-3">
-        Фан-проект, не связан с NHL и NHLPA. Составы и статистика — по данным на 02.10.2026.
+        Фан-проект, не связан с NHL и NHLPA.{snapshot ? ` Данные на ${snapshot.split('-').reverse().join('.')}.` : ''}
       </div>
 
       <Sheet open={loadOpen} onClose={() => setLoadOpen(false)} title="Сохранения">

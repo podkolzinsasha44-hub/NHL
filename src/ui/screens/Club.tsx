@@ -6,7 +6,7 @@ import { Screen } from '../components/shell';
 import { Button, Card, Chips, cx, Meter, Pill, SectionTitle, Segmented, Stat } from '../components/kit';
 import { PlayerRow } from '../components/rows';
 import { TeamLogo } from '../components/media';
-import { capFor, capHit, capSpace, extensionOf, floorFor, minSalaryFor } from '../../engine/contracts';
+import { capFor, capHit, capSpace, floorFor, isLTIR, minSalaryFor, rosterCapCharge } from '../../engine/contracts';
 import { money, moneyOf, recordStr, rosterLabels, seasonLabel } from '../format';
 import { isGM, LG_RU, lgOf, userLg } from '../../engine/leagues';
 import { pickLabel, projectedSlot, tradesOpen } from '../../engine/trades';
@@ -20,18 +20,14 @@ export function FinanceScreen() {
   const seasons = [0, 1, 2, 3, 4].map((i) => L.season + i);
   const mine = Object.values(L.players).filter((p) => p.team === L.user && (p.c || p.ext) && p.st !== 'RET');
   const rows = mine
-    .map((p) => {
-      const vals = seasons.map((s) => {
-        if (p.c && p.c.last >= s && (s > L.season || p.st === 'NHL' || p.c.aav > (lgOf(L.teams[L.user]) === 'KHL' ? minSalaryFor(L, L.user) * 4 : 1_225_000))) return p.c.aav - (p.c.retainedBy?.reduce((a, r) => a + r.amount, 0) ?? 0);
-        const e = extensionOf(p);
-        if (e && e.last >= s && p.c && s > p.c.last) return e.aav;
-        return 0;
-      });
-      return { p, vals };
-    })
+    .map((p) => ({ p, vals: seasons.map((s) => rosterCapCharge(L, p, s)) }))
     .filter((r) => r.vals.some((v) => v > 0))
     .sort((a, b) => b.vals[0] - a.vals[0]);
   const dead = L.dead.filter((d) => d.team === L.user && d.season >= L.season);
+  const retained = seasons.map((season) => Object.values(L.players).reduce((sum, p) => {
+    if (!p.c || p.c.last < season) return sum;
+    return sum + (p.c.retainedBy?.filter((r) => r.team === L.user).reduce((a, r) => a + r.amount, 0) ?? 0);
+  }, 0));
   const khl = lgOf(L.teams[L.user]) === 'KHL';
   const farm = rosterLabels(L, L.user).farm;
   return (
@@ -56,7 +52,7 @@ export function FinanceScreen() {
           <tbody>
             {rows.map(({ p, vals }) => (
               <tr key={p.id} className="border-t hairline">
-                <td className="px-3 py-2 sticky left-0 bg-[#0d1220] whitespace-nowrap">{p.fn[0]}. {p.ln} <span className="text-faint">{p.st === 'AHL' ? farm : ''}{p.c?.clause ? ` ${p.c.clause}` : ''}</span></td>
+                <td className="px-3 py-2 sticky left-0 bg-[#0d1220] whitespace-nowrap">{p.fn[0]}. {p.ln} <span className="text-faint">{p.st === 'AHL' ? farm : isLTIR(p) ? 'LTIR' : ''}{p.c?.clause ? ` ${p.c.clause}` : ''}</span></td>
                 {vals.map((v, i) => <td key={i} className={cx('text-right pr-3', !v && 'text-faint', p.c && i === p.c.last - L.season && (p.c.exp === 'UFA' ? 'text-warn' : 'text-ice'))}>{v ? money(v, 1) : '—'}</td>)}
               </tr>
             ))}
@@ -64,6 +60,12 @@ export function FinanceScreen() {
               <tr className="border-t hairline text-bad">
                 <td className="px-3 py-2 sticky left-0 bg-[#0d1220]">Мёртвые деньги</td>
                 {seasons.map((s) => { const v = dead.filter((d) => d.season === s).reduce((a, d) => a + d.amount, 0); return <td key={s} className="text-right pr-3">{v ? money(v, 1) : '—'}</td>; })}
+              </tr>
+            )}
+            {retained.some((amount) => amount > 0) && (
+              <tr className="border-t hairline text-warn">
+                <td className="px-3 py-2 sticky left-0 bg-[#0d1220]">Удержания клуба</td>
+                {retained.map((amount, i) => <td key={seasons[i]} className="text-right pr-3">{amount ? money(amount, 1) : '—'}</td>)}
               </tr>
             )}
             <tr className="border-t hairline font-semibold">
@@ -78,6 +80,7 @@ export function FinanceScreen() {
         </table>
       </Card>
       <div className="text-[12px] text-muted mt-2 px-1"><span className="text-warn">Жёлтым</span> — последний год перед <Term k="ufa">UFA</Term>, <span className="text-ice">голубым</span> — перед <Term k="rfa">RFA</Term>.</div>
+      <div className="text-[12px] text-muted mt-1 px-1">{khl ? 'Ведомость КХЛ рассчитана игровой моделью.' : 'Ведомость учитывает открытые контракты и оценку игры для сумм, которых нет в источниках.'}</div>
     </Screen>
   );
 }

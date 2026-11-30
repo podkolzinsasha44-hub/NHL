@@ -3,7 +3,8 @@ import { personality, devType } from './gen';
 import { autoLines, emptyLines, teamPower } from './lines';
 import { getState, hash01, int, pick, seedState, useState_ } from './rng';
 import { emptyRecord } from './standings';
-import type { Contract, League, Player, Settings, Team } from './types';
+import type { Contract, Game, League, LeagueId, Player, Record_, Settings, SnapshotScore, StatLine, Team } from './types';
+import { statKey } from './stats';
 import { createProPlayer } from './pro';
 import { initIntl } from './intl';
 import { addDays, ageOn } from './util';
@@ -14,6 +15,12 @@ import { pushMsg, pushNews } from './news';
 import { initKhl } from './khl';
 import { isGM, leagueTeams, lgOf } from './leagues';
 import { CUP_RU } from './leagues';
+
+type WorldPlayer = Omit<Player, 'real' | 'morale' | 'form' | 'inj' | 'pers' | 'dev' | 'stats' | 'hist' | 'awards' | 'teams' | 'c'> & {
+  c: Contract | null;
+  ltir?: boolean;
+  openingStats?: Partial<Record<LeagueId, StatLine>>;
+};
 
 export interface WorldJson {
   meta: {
@@ -27,8 +34,18 @@ export interface WorldJson {
     rivals: [string, string][];
   };
   teams: (Omit<Team, 'lines' | 'rec' | 'strategy' | 'coach' | 'fans' | 'rel' | 'staff' | 'captain' | 'alts' | 'cups' | 'retired' | 'budget'> & { coach: number })[];
-  schedule: [number, number, number][];
-  players: (Omit<Player, 'real' | 'morale' | 'form' | 'inj' | 'pers' | 'dev' | 'stats' | 'hist' | 'awards' | 'teams' | 'c'> & { c: Contract | null })[];
+  schedule: [number, number, number, SnapshotScore?][];
+  players: WorldPlayer[];
+  opening?: {
+    records: Record<string, Record_>;
+    khl: [string, string, string, SnapshotScore?][];
+    dead: League['dead'];
+  };
+}
+
+function importScore(game: Game, score: SnapshotScore) {
+  [game.hs, game.as, game.ot] = score;
+  game.played = true;
 }
 
 // Stanley Cup titles through the 2025-26 season.
@@ -82,8 +99,8 @@ export function newCareer(world: WorldJson, o: NewCareerOpts): League {
     seed,
     rng: getState(),
     season,
-    date: addDays(start, -1),
-    phase: 'preseason',
+    date: world.opening ? world.meta.snapshot : addDays(start, -1),
+    phase: world.opening ? 'regular' : 'preseason',
     seasonStart: start,
     regularEnd: start,
     deadline: firstFridayOfMarch(season + 1),
@@ -117,7 +134,7 @@ export function newCareer(world: WorldJson, o: NewCareerOpts): League {
     album: [],
     flags: {},
     lotteryWins: {},
-    dead: [],
+    dead: world.opening?.dead.map((charge) => ({ ...charge })) ?? [],
     tmpl: [],
     seasonLog: { trades: 0, signings: 0, spent: 0, userGames: { w: 0, l: 0 } },
   };
@@ -146,25 +163,32 @@ export function newCareer(world: WorldJson, o: NewCareerOpts): League {
 
   // Real players
   for (const w of world.players) {
+    const { openingStats, ltir, ...profile } = w;
+    const stats: Player['stats'] = {};
+    for (const lg of ['NHL', 'KHL'] as const) {
+      const line = openingStats?.[lg];
+      if (line) stats[statKey(season, false, lg)] = { ...line };
+    }
     const p: Player = {
-      ...w,
+      ...profile,
+      r: { ...profile.r },
       real: true,
       morale: 70,
       form: 0,
       inj: null,
       pers: personality(w.id),
       dev: devType(w.id),
-      stats: {},
+      stats,
       hist: [[season, w.ovr]],
       awards: [],
       teams: w.team ? [w.team] : [],
-      c: w.c ? { ...w.c, signed: w.c.signed ?? season - 1 } : null,
+      c: w.c ? { ...w.c, retainedBy: w.c.retainedBy?.map((row) => ({ ...row })), signed: w.c.signed ?? season - 1 } : null,
+      ext: w.ext ? { ...w.ext } : undefined,
     };
-    if ((w as { ltir?: boolean }).ltir) {
+    if (ltir) {
       const days = 90 + Math.floor(hash01(w.id, 5) * 120);
       p.inj = { type: 'Длительная травма (LTIR)', days, total: days };
     }
-    delete (p as { ltir?: boolean }).ltir;
     // Draft rights for unsigned prospects expire at 22 (new CBA) — at least one more season.
     if (p.team && !p.c && (p.st === 'JR' || p.st === 'NCAA' || p.st === 'EUR')) {
       const by = Number(p.bd.slice(0, 4));
@@ -187,9 +211,22 @@ export function newCareer(world: WorldJson, o: NewCareerOpts): League {
   const ids = world.teams.map((t) => t.id);
   L.tmpl = world.schedule.map(([d, h, a]) => [d, ids[h], ids[a]]);
   buildSeasonGames(L, start, false);
-  // KHL clubs, rosters and the first KHL schedule (the real 2026-27 season opened on Sep 5;
-  // the in-game KHL season starts together with the career).
-  initKhl(L, start);
+  const opening = world.opening;
+  initKhl(L, opening?.khl[0]?.[0] ?? start, opening?.khl);
+  if (opening) {
+    for (const g of L.games) {
+      const score = g.lg === 'KHL' ? undefined : world.schedule[g.id - 1][3];
+      if (score) importScore(g, score);
+      if (g.played) {
+        L.teams[g.h].lastGame = g.day;
+        L.teams[g.a].lastGame = g.day;
+        if (g.h === L.user || g.a === L.user) L.lastUserGame = g.id;
+      }
+    }
+    for (const [id, rec] of Object.entries(opening.records)) {
+      L.teams[id].rec = { ...rec, l10: [...rec.l10] };
+    }
+  }
   if (o.pro) createProPlayer(L, o.pro);
 
   for (const t of Object.values(L.teams)) {
@@ -227,7 +264,7 @@ export function newCareer(world: WorldJson, o: NewCareerOpts): League {
     title: 'С чего начать',
     body: 'Загляните во вкладку «Состав», чтобы увидеть звенья, и в «Рынок» — там обмены и свободные агенты. Большая кнопка «Продолжить» двигает время вперёд до следующего важного события. Если встретите незнакомый термин — нажмите на него или откройте «Ещё → Словарь».',
   });
-  pushNews(L, { kind: 'league', title: `Стартует сезон ${season}-${String((season + 1) % 100).padStart(2, '0')}`, body: `Действующий обладатель Кубка Стэнли — ${L.teams[L.meta.champion]?.name ?? L.meta.champion}. Сезон впервые состоит из 84 матчей.` });
+  pushNews(L, { kind: 'league', title: opening ? 'Продолжается регулярный сезон' : `Стартует сезон ${season}-${String((season + 1) % 100).padStart(2, '0')}`, body: `Действующий обладатель Кубка Стэнли — ${L.teams[L.meta.champion]?.name ?? L.meta.champion}. Сезон впервые состоит из 84 матчей.` });
   if (lgOf(ut) === 'KHL') pushMsg(L, {
     from: 'Ассистент GM', kind: 'staff', title: 'Как устроена КХЛ',
     body: `68 матчей регулярки, 16 команд в плей-офф: первый раунд внутри конференций, дальше пары по местам в общей таблице. Потолок зарплат ₽950 млн, нижняя граница ₽525 млн, в заявке на матч — не больше 5 легионеров. Дедлайн обменов — 25 января. Цель — ${CUP_RU.KHL}.`,

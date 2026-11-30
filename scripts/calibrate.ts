@@ -10,7 +10,9 @@ import type { GoalieLine, League, SkaterLine } from '../src/engine/types';
 import { teamPower } from '../src/engine/lines';
 
 const N = Number(process.argv[2] ?? 40);
-const world: WorldJson = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8'));
+const snapshot: WorldJson = JSON.parse(fs.readFileSync('public/data/world.json', 'utf8'));
+// Calibration measures simulated outcomes, so it starts from zero with the latest ratings.
+const world: WorldJson = { ...snapshot, opening: undefined, players: snapshot.players.map((p) => ({ ...p, openingStats: undefined })) };
 setDetail(false);
 
 const acc = {

@@ -43,7 +43,8 @@ function infosFor(L: League, lg: LeagueId): TeamInfo[] {
     cup: odds[t.id]?.cup ?? 0, po: odds[t.id]?.po ?? 0,
     space: capSpace(L, t.id),
     goal: ownerGoalFor(L, t.id).text,
-    last: lg === 'KHL' ? KHL_NOTE[t.id] ?? '—' : t.last ? `${t.last.w}–${t.last.l}–${t.last.otl}, ${t.last.pts} оч.` : '—',
+    last: t.rec.gp ? `Сейчас: ${t.rec.w}–${t.rec.l}–${t.rec.otl}, ${t.rec.pts} оч.`
+      : lg === 'KHL' ? KHL_NOTE[t.id] ?? '—' : t.last ? `Прошлый сезон: ${t.last.w}–${t.last.l}–${t.last.otl}, ${t.last.pts} оч.` : '—',
     stars: Object.values(L.players).filter((x) => x.team === t.id && x.st === 'NHL').sort((a, b) => b.ovr - a.ovr).slice(0, 3).map((x) => ({ id: x.id })),
   }));
 }
@@ -176,7 +177,7 @@ export function NewCareer({ onBack }: { onBack: () => void }) {
                 <Card>
                   <div className="text-[11px] uppercase tracking-wider text-muted">Ожидания владельца</div>
                   <div className="text-[14.5px] mt-1">{cur.goal[0].toUpperCase() + cur.goal.slice(1)}.</div>
-                  <div className="text-[12.5px] text-muted mt-2">{kind === 'khl' ? cur.last : `Прошлый сезон: ${cur.last}`}</div>
+                  <div className="text-[12.5px] text-muted mt-2">{cur.last}</div>
                 </Card>
               </motion.div>
             </div>

@@ -10,7 +10,7 @@ import { autoLines, emptyLines } from './lines';
 import { capHit, capIn, contractCount, floorIn, marketValueIn, roundSalary } from './contracts';
 import { pushMsg, pushNews, social } from './news';
 import { statKey } from './stats';
-import type { Game, League, Player, PlayoffSeries, SkaterLine, Team } from './types';
+import type { Game, League, Player, PlayoffSeries, SkaterLine, SnapshotScore, Team } from './types';
 import { addDays, ageOn, clamp } from './util';
 import { isKhlGM, leagueTeams, userLg } from './leagues';
 import { evaluateSeason, ownerReact } from './owner';
@@ -66,7 +66,7 @@ function fitPayroll(L: League, team: string) {
   }
 }
 
-export function initKhl(L: League, firstStart: string) {
+export function initKhl(L: League, firstStart: string, snapshot?: [string, string, string, SnapshotScore?][]) {
   for (const c of KHL_CLUBS) {
     const t: Team = {
       id: c.id, lg: 'KHL', name: c.name, city: c.city, short: c.short, conf: c.conf, div: 'X',
@@ -90,8 +90,21 @@ export function initKhl(L: League, firstStart: string) {
     realRoster(L, c);
     fitPayroll(L, c.id);
   }
-  L.khl = { phase: 'preseason', seasonStart: firstStart, regularEnd: firstStart, deadline: `${L.season + 1}-01-25`, playoffs: null, champion: KHL_CHAMPION_2026, history: [] };
-  scheduleKhl(L, firstStart, `${L.season + 1}-03-20`);
+  L.khl = { phase: snapshot ? 'regular' : 'preseason', seasonStart: firstStart, regularEnd: firstStart, deadline: `${L.season + 1}-01-25`, playoffs: null, champion: KHL_CHAMPION_2026, history: [] };
+  if (!snapshot) {
+    scheduleKhl(L, firstStart, `${L.season + 1}-03-20`);
+    return;
+  }
+  for (const [day, h, a, score] of snapshot) {
+    const game: Game = { id: L.nextGameId++, lg: 'KHL', day, h, a };
+    if (score) {
+      [game.hs, game.as, game.ot] = score;
+      game.played = true;
+    }
+    L.games.push(game);
+  }
+  L.khl.regularEnd = snapshot.at(-1)?.[0] ?? firstStart;
+  L.games.sort((a, b) => a.day.localeCompare(b.day) || a.id - b.id);
 }
 
 /** Gagarin Cups won through 2025-26 (2020 was not awarded). */

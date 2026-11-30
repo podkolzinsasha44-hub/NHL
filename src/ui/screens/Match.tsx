@@ -81,10 +81,12 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
             </div>
             <div className="flex-1 flex flex-col items-center"><TeamLogo id={g.a} size={60} /><div className="font-display uppercase mt-1 text-[14px]">{A.short}</div></div>
           </div>
-          <div className="flex justify-between text-[12.5px] text-white/70 mt-3 px-2">
-            <span>Броски {Math.round(shotsH)}</span>
-            <span>Броски {Math.round(shotsA)}</span>
-          </div>
+          {(live || (g.shH != null && g.shA != null)) && (
+            <div className="flex justify-between text-[12.5px] text-white/70 mt-3 px-2">
+              <span>Броски {Math.round(shotsH)}</span>
+              <span>Броски {Math.round(shotsA)}</span>
+            </div>
+          )}
         </div>
       </div>
 

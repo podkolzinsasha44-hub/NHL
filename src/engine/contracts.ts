@@ -67,26 +67,41 @@ export function salaryText(aav: number, lg: LeagueId = 'NHL') {
   return `$${(aav / 1e6).toFixed(2)}M`;
 }
 
+const contractInSeason = (p: Player, season: number) => p.c && p.c.last >= season ? p.c : p.ext && p.ext.last >= season ? p.ext : null;
+
+function rosterCharge(p: Player, c: Contract, current: boolean, allowance: number, ltir: boolean) {
+  const net = c.aav - (c.retainedBy?.reduce((sum, r) => sum + r.amount, 0) ?? 0);
+  if (!current) return net;
+  if (p.st === 'AHL') return Math.max(0, net - allowance);
+  return p.st === 'NHL' && !(ltir && isLTIR(p)) ? net : 0;
+}
+
+function teamCapRules(L: League, team: string, season: number) {
+  const khl = lgFor(L, team) === 'KHL';
+  return {
+    allowance: khl ? minSalaryIn(L, 'KHL', season) * 4 : minSalaryOf(L, season) + 375_000,
+    ltir: khl ? L.khl?.phase === 'regular' : L.phase === 'regular',
+  };
+}
+
+/** Cap charge for the player on their present club, after retention, burial and LTIR. */
+export function rosterCapCharge(L: League, p: Player, season = L.season) {
+  const c = contractInSeason(p, season);
+  if (!c || !p.team) return 0;
+  const { allowance, ltir } = teamCapRules(L, p.team, season);
+  return rosterCharge(p, c, season === L.season, allowance, ltir);
+}
+
 /** Cap hit counted against a team this season. */
 export function capHit(L: League, team: string, season = L.season): number {
   let sum = 0;
-  const khl = lgFor(L, team) === 'KHL';
-  const buriedAllowance = khl ? minSalaryIn(L, 'KHL', season) * 4 : minSalaryOf(L, season) + 375_000;
-  const ltirPhase = khl ? L.khl?.phase === 'regular' : L.phase === 'regular';
+  const { allowance, ltir } = teamCapRules(L, team, season);
   for (const id in L.players) {
     const p = L.players[id];
-    const c = p.c;
-    if (!c || c.last < season) continue;
-    if (p.team === team) {
-      if (season === L.season && p.st === 'AHL') sum += Math.max(0, c.aav - buriedAllowance);
-      else if (p.st === 'NHL' || season > L.season) {
-        if (season === L.season && ltirPhase && isLTIR(p)) continue;
-        sum += c.aav;
-      }
-      if (c.retainedBy) for (const r of c.retainedBy) sum -= r.amount;
-    } else if (c.retainedBy) {
-      for (const r of c.retainedBy) if (r.team === team) sum += r.amount;
-    }
+    const c = contractInSeason(p, season);
+    if (!c) continue;
+    if (p.team === team) sum += rosterCharge(p, c, season === L.season, allowance, ltir);
+    if (c.retainedBy) for (const r of c.retainedBy) if (r.team === team) sum += r.amount;
   }
   for (const d of deadCap(L)) if (d.team === team && d.season === season) sum += d.amount;
   return sum;
@@ -95,25 +110,20 @@ export function capHit(L: League, team: string, season = L.season): number {
 /** Cap hits of every club in one pass (same rules as capHit). */
 export function allCapHits(L: League, season = L.season): Record<string, number> {
   const out: Record<string, number> = {};
-  const allow: Record<string, number> = {};
-  const ltir: Record<string, boolean> = {};
+  const rules: Record<string, ReturnType<typeof teamCapRules>> = {};
   for (const t of Object.values(L.teams)) {
     out[t.id] = 0;
-    const khl = lgOf(t) === 'KHL';
-    allow[t.id] = khl ? minSalaryIn(L, 'KHL', season) * 4 : minSalaryOf(L, season) + 375_000;
-    ltir[t.id] = khl ? L.khl?.phase === 'regular' : L.phase === 'regular';
+    rules[t.id] = teamCapRules(L, t.id, season);
   }
   for (const id in L.players) {
     const p = L.players[id];
-    const c = p.c;
-    if (!c || c.last < season) continue;
+    const c = contractInSeason(p, season);
+    if (!c) continue;
     const team = p.team;
     if (team && out[team] != null) {
-      if (season === L.season && p.st === 'AHL') out[team] += Math.max(0, c.aav - allow[team]);
-      else if ((p.st === 'NHL' || season > L.season) && !(season === L.season && ltir[team] && isLTIR(p))) out[team] += c.aav;
+      out[team] += rosterCharge(p, c, season === L.season, rules[team].allowance, rules[team].ltir);
     }
     if (c.retainedBy) for (const r of c.retainedBy) {
-      if (team && out[team] != null) out[team] -= r.amount;
       if (out[r.team] != null) out[r.team] += r.amount;
     }
   }
