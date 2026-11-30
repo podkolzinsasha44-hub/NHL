@@ -85,9 +85,9 @@ export function TradeScreen({ params }: { params: Record<string, unknown> }) {
         <Icon name="swap" className="text-muted" />
       </button>
 
-      <AssetBox L={L} title="Вы отдаёте" team={L.user} a={give} setA={setGive} onAdd={() => setPicker('give')} retainable={lg === 'NHL'} />
+      <AssetBox L={L} title="Вы отдаёте" team={L.user} a={give} setA={setGive} onAdd={() => setPicker('give')} retentionLabel={lg === 'NHL' ? 'Вы удерживаете' : undefined} />
       <div className="flex justify-center -my-1 relative z-10"><div className="w-10 h-10 rounded-full glass-strong flex items-center justify-center"><Icon name="swap" size={18} className="rotate-90" /></div></div>
-      <AssetBox L={L} title={t ? `${t.short} отдают` : 'Вы получаете'} team={partner} a={get} setA={setGet} onAdd={() => partner && setPicker('get')} />
+      <AssetBox L={L} title={t ? `${t.short} отдают` : 'Вы получаете'} team={partner} a={get} setA={setGet} onAdd={() => partner && setPicker('get')} retentionLabel={lg === 'NHL' && t ? `${t.short} удерживает` : undefined} />
 
       {/* AI reaction */}
       {partner && (
@@ -154,7 +154,7 @@ export function TradeScreen({ params }: { params: Record<string, unknown> }) {
   );
 }
 
-function AssetBox({ L, title, team, a, setA, onAdd, retainable }: { L: League; title: string; team: string | null; a: TradeAsset; setA: (a: TradeAsset) => void; onAdd: () => void; retainable?: boolean }) {
+function AssetBox({ L, title, team, a, setA, onAdd, retentionLabel }: { L: League; title: string; team: string | null; a: TradeAsset; setA: (a: TradeAsset) => void; onAdd: () => void; retentionLabel?: string }) {
   const total = a.players.reduce((s, id) => s + (L.players[id].c?.aav ?? 0) * (1 - (a.retain?.[id] ?? 0)), 0);
   return (
     <>
@@ -165,12 +165,22 @@ function AssetBox({ L, title, team, a, setA, onAdd, retainable }: { L: League; t
           const r = a.retain?.[id] ?? 0;
           return (
             <div key={id}>
-              <PlayerRow p={p} L={L} right={<button onClick={(e) => { e.stopPropagation(); setA({ ...a, players: a.players.filter((x) => x !== id) }); }} className="press w-8 h-8 rounded-full bg-white/10 flex items-center justify-center mr-1" aria-label="Убрать"><Icon name="close" size={14} /></button>} />
-              {retainable && p.c && (
+              <PlayerRow p={p} L={L} right={<button onClick={(e) => {
+                e.stopPropagation();
+                const retain = { ...a.retain };
+                delete retain[id];
+                setA({ ...a, players: a.players.filter((x) => x !== id), retain });
+              }} className="press w-8 h-8 rounded-full bg-white/10 flex items-center justify-center mr-1" aria-label="Убрать"><Icon name="close" size={14} /></button>} />
+              {retentionLabel && p.c && (
                 <div className="flex items-center gap-2 px-4 pb-2 -mt-1">
-                  <span className="text-[12px] text-muted"><Term k="retain">Удержать</Term>:</span>
+                  <span className="text-[12px] text-muted"><Term k="retain">{retentionLabel}</Term></span>
                   {[0, 0.25, 0.5].map((v) => (
-                    <button key={v} onClick={() => setA({ ...a, retain: { ...(a.retain ?? {}), [id]: v } })} className={cx('press h-7 px-2.5 rounded-full text-[12px]', r === v ? 'bg-white text-[#05070d]' : 'bg-white/10')}>{v * 100}%</button>
+                    <button key={v} aria-pressed={r === v} onClick={() => {
+                      const retain = { ...a.retain };
+                      if (v === 0) delete retain[id];
+                      else retain[id] = v;
+                      setA({ ...a, retain });
+                    }} className={cx('press h-7 px-2.5 rounded-full text-[12px]', r === v ? 'bg-white text-[#05070d]' : 'bg-white/10')}>{v * 100}%</button>
                   ))}
                 </div>
               )}
