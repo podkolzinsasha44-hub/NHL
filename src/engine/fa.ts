@@ -62,7 +62,7 @@ export function openFreeAgency(L: League) {
   const fas = freeAgents(L);
   const top = fas.slice(0, 5).map((p) => `${p.fn} ${p.ln} (${p.ovr})`);
   pushNews(L, { kind: 'fa', title: 'Открылся рынок свободных агентов', body: `Главные имена: ${top.join(', ')}.`, important: true });
-  social(L, `1 июля — главный день лета. ${fas[0] ? `${fas[0].fn} ${fas[0].ln}` : 'Кто'} уйдёт первым?`, { kind: 'insider' });
+  social(L, `Рынок свободных агентов открылся. ${fas[0] ? `${fas[0].fn} ${fas[0].ln} пока без контракта.` : 'Контракты можно предлагать с 1 июля.'}`, { kind: 'insider' });
 }
 
 interface TeamCtx {

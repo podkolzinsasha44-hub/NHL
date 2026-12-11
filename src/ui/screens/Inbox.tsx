@@ -20,7 +20,7 @@ export function InboxScreen() {
       subtitle={`${L.inbox.filter((x) => !x.read).length} непрочитанных`}
       right={<Button size="sm" variant="ghost" onClick={() => useGame.getState().act((L) => L.inbox.forEach((x) => (x.read = true)))}>Прочитать всё</Button>}
     >
-      {L.inbox.length === 0 && <Empty icon="📭" title="Писем нет" />}
+      {L.inbox.length === 0 && <Empty title="Писем нет" />}
       <div className="glass rounded-3xl overflow-hidden">
         {L.inbox.map((x, i) => (
           <div key={x.id} onClick={() => { useGame.getState().act(() => (x.read = true)); setM(x); }} className={cx('press flex gap-3 px-4 py-3 active:bg-white/5', i && 'border-t hairline')}>
@@ -57,12 +57,12 @@ export function MessageView({ m, onClose }: { m: Message; onClose: () => void })
           <div className="flex items-center gap-2 mb-2"><TeamLogo id={offer.from} size={26} /><span className="font-display uppercase">{L.teams[offer.from].short} отдают</span></div>
           <div className="glass rounded-2xl">
             {offer.give.players.map((id) => <PlayerRow key={id} p={L.players[id]} L={L} onClick={() => { onClose(); nav.push('player', { id }); }} />)}
-            {offer.give.picks.map((id) => <div key={id} className="px-4 py-3 text-[15px]">🎟️ {pickLabel(L, id)}</div>)}
+            {offer.give.picks.map((id) => <div key={id} className="px-4 py-3 text-[15px]">{pickLabel(L, id)}</div>)}
           </div>
           <div className="font-display uppercase mt-3 mb-2">Вы отдаёте</div>
           <div className="glass rounded-2xl">
             {offer.get.players.map((id) => <PlayerRow key={id} p={L.players[id]} L={L} onClick={() => { onClose(); nav.push('player', { id }); }} />)}
-            {offer.get.picks.map((id) => <div key={id} className="px-4 py-3 text-[15px]">🎟️ {pickLabel(L, id)}</div>)}
+            {offer.get.picks.map((id) => <div key={id} className="px-4 py-3 text-[15px]">{pickLabel(L, id)}</div>)}
           </div>
           <div className="flex gap-2 mt-4">
             <Button full variant="good" onClick={() => {

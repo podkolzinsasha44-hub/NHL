@@ -1,11 +1,10 @@
-import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useL, useGame } from '../../store/game';
 import { useNav } from '../../store/nav';
 import { Screen, Icon, Sheet } from '../components/shell';
 import { Button, Card, cx, Meter, Pill, SectionTitle } from '../components/kit';
 import { TeamLogo } from '../components/media';
-import { Ring, Sparkline } from '../components/charts';
+import { Sparkline } from '../components/charts';
 import { daysBetween } from '../../engine/util';
 import { SimDock } from './SimOverlay';
 import { dateLong, dateShort, dow, money, phaseLabel, recordStr, seasonLabel } from '../format';
@@ -35,6 +34,7 @@ export function Office() {
   const unread = L.inbox.filter((m) => !m.read).slice(0, 3);
   const [msg, setMsg] = useState<Message | null>(null);
   const lastGame = L.lastUserGame ? L.games.find((g) => g.id === L.lastUserGame && g.played) : null;
+  const lastWin = lastGame && (lastGame.h === L.user ? (lastGame.hs ?? 0) > (lastGame.as ?? 0) : (lastGame.as ?? 0) > (lastGame.hs ?? 0));
   const my = odds?.[L.user];
   useEffect(() => {
     if (!my || ph !== 'regular') return;
@@ -47,7 +47,8 @@ export function Office() {
   return (
     <Screen
       title="Офис GM"
-      subtitle={`${L.gm.name} · ${dateLong(L.date)}`}
+      subtitle={dateLong(L.date)}
+      className="!max-w-[760px]"
       right={
         <button onClick={() => nav.push('inbox')} className="press relative w-11 h-11 flex items-center justify-center rounded-full glass" aria-label="Входящие">
           <Icon name="mail" size={21} />
@@ -55,21 +56,16 @@ export function Office() {
         </button>
       }
     >
-      {/* Hero */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4 pt-1 pb-4">
-        <div className="relative">
-          <div className="absolute inset-0 blur-2xl opacity-60 rounded-full" style={{ background: t.accent }} />
-          <TeamLogo id={t.id} size={72} className="relative" />
-        </div>
+      <section className="flex items-center gap-3 py-4">
+        <TeamLogo id={t.id} size={60} />
         <div className="min-w-0">
-          <div className="text-[12px] uppercase tracking-[0.16em] text-muted">{phaseLabel(L)} · {seasonLabel(L.season)}</div>
-          <div className="font-display uppercase text-[26px] leading-none mt-1 truncate">{t.short}</div>
-          <div className="text-[14px] text-muted mt-1.5">
-            <span className="num text-ink text-[16px]">{recordStr(t)}</span> · {t.rec.pts} оч. · {khl ? `${placeInConference(L, t.id)}-е место на ${t.conf === 'W' ? 'Западе' : 'Востоке'}` : `${placeInDivision(L, t.id)}-е место, ${DIV_NAMES[t.div]}`}
+          <div className="text-[12px] text-muted">{phaseLabel(L)} · {seasonLabel(L.season)}</div>
+          <h1 className="font-display uppercase text-[30px] leading-none mt-1 truncate">{t.short}</h1>
+          <div className="text-[13px] text-muted mt-1.5">
+            <span className="num text-ink text-[15px]">{recordStr(t)}</span> · {t.rec.pts} оч. · {khl ? (placeInConference(L, t.id) + '-е место на ' + (t.conf === 'W' ? 'Западе' : 'Востоке')) : (placeInDivision(L, t.id) + '-е место, ' + DIV_NAMES[t.div])}
           </div>
-          <div className="text-[12.5px] text-faint mt-0.5">{dow(L.date)}, {dateLong(L.date)}</div>
         </div>
-      </motion.div>
+      </section>
 
       {/* Next game */}
       {ng && (ph === 'regular' || ph === 'playoffs' || ph === 'preseason') ? (
@@ -78,56 +74,59 @@ export function Office() {
         <PhaseCard />
       )}
 
-      {/* Projections */}
       {my && (
-        <Card className="mt-3">
-          <div className="flex items-center gap-4">
-            <Ring value={my.po} label="плей-офф" size={70} />
-            <Ring value={my.cup} label="кубок" size={70} color="#e8c26a" />
-            <div className="flex-1 min-w-0">
-              <div className="text-[11px] uppercase tracking-wider text-muted">Прогноз сезона</div>
-              {ph !== 'playoffs' ? (
-                <div className="num text-[24px] leading-tight">~{Math.round(my.pts)} <span className="text-[14px] text-muted font-sans">очков</span></div>
-              ) : (
-                <div className="num text-[20px] leading-tight">Финал: {Math.round(my.final * 100)}%</div>
-              )}
-              <div className="text-[12px] text-muted mt-0.5">Монте-Карло, 250 симуляций{khl ? ` · ${CUP_RU.KHL}` : ''}. Те же шансы, что использует движок.</div>
-            </div>
+        <section className="mt-4 border-y border-divider py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-1">
+            <h2 className="text-[15px] font-semibold">Прогноз сезона</h2>
+            <span className="text-[11px] text-faint">250 симуляций</span>
           </div>
+          <dl className="grid grid-cols-3 gap-3 mt-2">
+            <div>
+              <dt className="text-[12px] text-muted">Плей-офф</dt>
+              <dd className="num text-[24px]">{Math.round(my.po * 100)}%</dd>
+            </div>
+            <div>
+              <dt className="text-[12px] text-muted">{khl ? CUP_RU.KHL : 'Кубок'}</dt>
+              <dd className="num text-[24px]">{Math.round(my.cup * 100)}%</dd>
+            </div>
+            <div>
+              <dt className="text-[12px] text-muted">{ph === 'playoffs' ? 'Финал' : 'Очки'}</dt>
+              <dd className="num text-[24px]">{ph === 'playoffs' ? Math.round(my.final * 100) + '%' : '≈' + Math.round(my.pts)}</dd>
+            </div>
+          </dl>
           {(L.oddsHist?.length ?? 0) >= 3 && (
-            <div className="mt-3">
-              <div className="text-[11px] uppercase tracking-wider text-muted mb-1">Шансы на плей-офф по неделям</div>
-              <Sparkline values={L.oddsHist!.slice(-14).map((x) => Math.round(x[1] * 100))} width={Math.min(330, window.innerWidth - 64)} height={46} />
+            <div className="mt-2">
+              <div className="text-[12px] text-muted mb-1">Шанс выхода в плей-офф по неделям</div>
+              <Sparkline values={L.oddsHist!.slice(-14).map((x) => Math.round(x[1] * 100))} width={Math.min(330, window.innerWidth - 64)} height={38} />
             </div>
           )}
-        </Card>
+        </section>
       )}
 
       {/* Last game */}
       {lastGame && (
-        <Card className="mt-3" onClick={() => nav.openModal('match', { id: lastGame.id })}>
-          <div className="flex items-center gap-3">
-            <div className="text-[11px] uppercase tracking-wider text-muted w-16 leading-tight">Последний матч<br />{dateShort(lastGame.day)}</div>
-            <TeamLogo id={lastGame.h} size={30} />
-            <div className="num text-[24px]">{lastGame.hs}<span className="text-muted mx-1">:</span>{lastGame.as}</div>
-            <TeamLogo id={lastGame.a} size={30} />
-            {lastGame.ot && <Pill>{lastGame.ot}</Pill>}
-            <div className="flex-1" />
-            <Pill color={(lastGame.h === L.user ? (lastGame.hs ?? 0) > (lastGame.as ?? 0) : (lastGame.as ?? 0) > (lastGame.hs ?? 0)) ? '#3ddc97' : '#ff5a5f'}>
-              {(lastGame.h === L.user ? (lastGame.hs ?? 0) > (lastGame.as ?? 0) : (lastGame.as ?? 0) > (lastGame.hs ?? 0)) ? 'Победа' : 'Поражение'}
-            </Pill>
+        <button className="press glass rounded-xl mt-3 w-full px-3 py-2.5 text-left" onClick={() => nav.openModal('match', { id: lastGame.id })}>
+          <div className="flex justify-between gap-2 text-[12px] text-muted">
+            <span>Последний матч</span>
+            <span>{dateShort(lastGame.day)}</span>
           </div>
-        </Card>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
+            <TeamLogo id={lastGame.h} size={26} />
+            <div className="num text-[24px]">{lastGame.hs}<span className="text-muted mx-1">:</span>{lastGame.as}</div>
+            <TeamLogo id={lastGame.a} size={26} />
+            {lastGame.ot && <Pill>{lastGame.ot}</Pill>}
+            <Pill className="ml-auto" color={lastWin ? '#3ddc97' : '#ff5a5f'}>{lastWin ? 'Победа' : 'Поражение'}</Pill>
+          </div>
+        </button>
       )}
 
       {/* Assistant */}
-      {L.settings.assistant && (
+      {L.settings.assistant && tips.length > 0 && (
         <>
-          <SectionTitle>Ассистент GM</SectionTitle>
+          <SectionTitle>Задачи клуба</SectionTitle>
           <div className="flex flex-col gap-2">
             {tips.map((tip) => (
               <Card key={tip.id} className={cx('flex gap-3 items-start', tip.level === 'bad' && 'border-bad/30', tip.level === 'warn' && 'border-warn/25')}>
-                <div className="text-[22px] leading-none mt-0.5">{tip.icon}</div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-[15px]">{tip.title}</div>
                   <div className="text-[13.5px] text-muted mt-0.5">{tip.text}</div>
@@ -150,7 +149,7 @@ export function Office() {
           <div className="num text-[24px] leading-tight">{L.owner.trust}<span className="text-[13px] text-muted">/100</span></div>
           <Meter value={L.owner.trust} className="mt-1.5" color={L.owner.trust < 30 ? '#ff5a5f' : L.owner.trust < 55 ? '#ffb547' : '#3ddc97'} />
           <div className="text-[11.5px] text-muted mt-1.5 line-clamp-2">{L.owner.goalText}</div>
-          <div className="text-[11.5px] text-muted mt-1">Трибуны: {Math.round(70 + t.fans * 0.3)}% · {t.fans >= 70 ? '🔥 аншлаги' : t.fans >= 45 ? 'спокойно' : '😠 свист'}</div>
+          <div className="text-[11.5px] text-muted mt-1">Заполняемость: {Math.round(70 + t.fans * 0.3)}%</div>
         </Card>
         <Card onClick={() => nav.go('more', 'finance')}>
           <div className="text-[11px] uppercase tracking-wider text-muted"><Term k="cap">Под потолком</Term></div>
@@ -196,43 +195,40 @@ function NextGameCard() {
   const nav = useNav();
   const g = nextUserGame(L)!;
   const home = g.h === L.user;
-  const opp = L.teams[home ? g.a : g.h];
   const p = gameWinProb(L, g.h, g.a, !!g.series);
   const pUser = home ? p : 1 - p;
   const rival = L.rivals.some(([a, b]) => (a === g.h && b === g.a) || (a === g.a && b === g.h));
   const series = g.series ? (g.lg === 'KHL' ? L.khl?.playoffs : L.playoffs)?.series.find((s) => s.id === g.series) : null;
   return (
-    <div className="relative rounded-[28px] overflow-hidden p-[1px]" style={{ background: 'linear-gradient(135deg, var(--accent), rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.03))' }}>
-      <div className="relative rounded-[27px] p-4 overflow-hidden" style={{ background: `linear-gradient(120deg, color-mix(in oklab, var(--team) 55%, #070b14), #070b14 55%, color-mix(in oklab, ${opp.primary} 40%, #070b14))` }}>
-        <div className="flex items-center justify-between text-[11.5px] uppercase tracking-[0.14em] text-white/70">
-          <span>{series ? `${g.lg === 'KHL' ? 'Кубок Гагарина' : 'Плей-офф'} · матч ${series.wHi + series.wLo + 1}` : g.special === 'classic' ? '❄️ Winter Classic' : 'Следующий матч'}</span>
-          <span>{dow(g.day)}, {dateShort(g.day)}</span>
+    <Card>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13px] text-muted">
+        <span>{series ? `${g.lg === 'KHL' ? 'Кубок Гагарина' : 'Плей-офф'} · матч ${series.wHi + series.wLo + 1}` : g.special === 'classic' ? 'Winter Classic' : 'Следующий матч'}</span>
+        <span>{dow(g.day)}, {dateShort(g.day)}</span>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 mt-3">
+        <div className="flex flex-col items-center min-w-0">
+          <TeamLogo id={g.h} size={52} />
+          <div className="font-display uppercase text-[14px] mt-1.5 max-w-full truncate">{L.teams[g.h].short}</div>
+          <div className="text-[11.5px] text-white/60">{recordStr(L.teams[g.h])}</div>
         </div>
-        <div className="flex items-center justify-between mt-3">
-          <div className="flex flex-col items-center w-24">
-            <TeamLogo id={g.h} size={58} />
-            <div className="font-display uppercase text-[14px] mt-1.5">{L.teams[g.h].short}</div>
-            <div className="text-[11.5px] text-white/60">{recordStr(L.teams[g.h])}</div>
-          </div>
-          <div className="flex flex-col items-center">
-            <div className="font-display text-[13px] text-white/60 uppercase tracking-widest">{home ? 'дома' : 'в гостях'}</div>
-            <div className="num text-[34px] leading-none mt-1">{Math.round(pUser * 100)}%</div>
-            <div className="text-[11px] text-white/60 mt-0.5">шанс победы</div>
-            {series && <div className="mt-1.5 num text-[14px]">{L.teams[series.hi].short} {series.wHi}–{series.wLo} {L.teams[series.lo].short}</div>}
-            {rival && !series && <div className="mt-1.5"><Pill color="#ff5a5f">🔥 Дерби</Pill></div>}
-          </div>
-          <div className="flex flex-col items-center w-24">
-            <TeamLogo id={g.a} size={58} />
-            <div className="font-display uppercase text-[14px] mt-1.5">{L.teams[g.a].short}</div>
-            <div className="text-[11.5px] text-white/60">{recordStr(L.teams[g.a])}</div>
-          </div>
+        <div className="flex flex-col items-center">
+          <div className="font-display text-[13px] text-white/60 uppercase tracking-widest">{home ? 'дома' : 'в гостях'}</div>
+          <div className="num text-[34px] leading-none mt-1">{Math.round(pUser * 100)}%</div>
+          <div className="text-[11px] text-white/60 mt-0.5">шанс победы</div>
+          {series && <div className="mt-1.5 num text-[14px]">{L.teams[series.hi].short} {series.wHi}–{series.wLo} {L.teams[series.lo].short}</div>}
+          {rival && !series && <div className="mt-1.5"><Pill color="#ff5a5f">Дерби</Pill></div>}
         </div>
-        <div className="flex gap-2 mt-4">
-          <Button size="sm" full onClick={() => useGame.getState().simulate('game', undefined, { watch: true })} icon={<Icon name="eye" size={16} />}>Смотреть матч</Button>
-          <Button size="sm" full onClick={() => nav.go('roster')} icon={<Icon name="roster" size={16} />}>Звенья</Button>
+        <div className="flex flex-col items-center min-w-0">
+          <TeamLogo id={g.a} size={52} />
+          <div className="font-display uppercase text-[14px] mt-1.5 max-w-full truncate">{L.teams[g.a].short}</div>
+          <div className="text-[11.5px] text-white/60">{recordStr(L.teams[g.a])}</div>
         </div>
       </div>
-    </div>
+      <div className="grid grid-cols-2 gap-2 mt-4">
+        <Button size="sm" variant="primary" full onClick={() => useGame.getState().simulate('game', undefined, { watch: true })} icon={<Icon name="eye" size={16} />}>Смотреть матч</Button>
+        <Button size="sm" full onClick={() => nav.go('roster')} icon={<Icon name="roster" size={16} />}>Звенья</Button>
+      </div>
+    </Card>
   );
 }
 
@@ -242,29 +238,28 @@ function PhaseCard() {
   const khl = userLg(L) === 'KHL';
   // KHL clubs skip the NHL draft; their summer market is the same July 1 free agency.
   const ph = khl ? (L.phase === 'freeagency' ? 'freeagency' : userPhase(L) === 'preseason' ? 'preseason' : userPhase(L) === 'offseason' ? 'offseason' : userPhase(L)) : L.phase;
-  let title = '', text = '', cta: { label: string; go: () => void } | null = null, icon = '🏒';
+  let title = '', text = '', cta: { label: string; go: () => void } | null = null;
   if (khl && ph === 'preseason') {
-    icon = '🏁'; title = 'Предсезонка КХЛ'; text = `Регулярный чемпионат стартует ${dateLong(L.khl!.seasonStart)}.`;
+    title = 'Предсезонка КХЛ'; text = `Регулярный чемпионат стартует ${dateLong(L.khl!.seasonStart)}.`;
   } else if (!khl && (ph === 'draft' || (ph === 'offseason' && L.date.slice(5) < '06-26' && L.draft && !L.draft.done))) {
-    icon = '🎯'; title = ph === 'draft' ? 'Драфт идёт!' : 'Скоро драфт'; text = ph === 'draft' ? 'Ваша очередь выбирать — откройте драфт-рум.' : `Драфт ${L.draft?.year} состоится 26 июня. Соберите свой big board.`;
+    title = ph === 'draft' ? 'Идёт драфт' : 'Предстоящий драфт'; text = ph === 'draft' ? 'Откройте драфт, чтобы сделать выбор.' : `Драфт ${L.draft?.year} состоится 26 июня. Составьте список проспектов.`;
     cta = { label: ph === 'draft' ? 'В драфт-рум' : 'Драфт-центр', go: () => nav.go('more', ph === 'draft' ? 'draftRoom' : 'draft') };
   } else if (ph === 'freeagency') {
-    icon = '🛒'; title = `Свободные агенты · день ${L.fa?.day ?? 1}`; text = 'Лучшие игроки рынка ждут предложений. Действуйте быстро.';
+    title = `Свободные агенты · день ${L.fa?.day ?? 1}`; text = 'Можно предложить контракты игрокам без клуба.';
     cta = { label: 'К рынку', go: () => nav.go('market', 'market', { tab: 'fa' }) };
   } else if (ph === 'offseason') {
-    icon = '☀️'; title = 'Межсезонье'; text = L.date.slice(5) < '07-01' ? 'Продлите контракты до 1 июля — потом игроки уйдут на рынок.' : 'Тренировочный лагерь 1 сентября. Доведите состав до ума.';
+    title = 'Межсезонье'; text = L.date.slice(5) < '07-01' ? 'Свободные агенты выходят на рынок 1 июля.' : 'Тренировочный лагерь начнётся 1 сентября.';
     cta = { label: L.date.slice(5) < '07-01' ? 'Продления' : 'Рынок', go: () => nav.go('market', 'market', { tab: L.date.slice(5) < '07-01' ? 'ext' : 'fa' }) };
   } else if (ph === 'preseason') {
-    icon = '🏁'; title = 'Предсезонка'; text = `Сезон стартует ${dateLong(L.seasonStart)}.`;
+    title = 'Предсезонка'; text = `Сезон стартует ${dateLong(L.seasonStart)}.`;
   } else {
-    icon = '🏆'; title = 'Сезон завершён'; text = 'Подводим итоги.';
+    title = 'Сезон завершён'; text = '';
   }
   return (
-    <Card className="flex gap-4 items-center">
-      <div className="text-[40px]">{icon}</div>
+    <Card>
       <div className="flex-1 min-w-0">
         <div className="font-display uppercase text-[19px] tracking-wide">{title}</div>
-        <div className="text-[13.5px] text-muted mt-0.5">{text}</div>
+        {text && <div className="text-[13.5px] text-muted mt-0.5">{text}</div>}
         {cta && <Button size="sm" variant="primary" className="mt-3" onClick={cta.go}>{cta.label}</Button>}
       </div>
     </Card>

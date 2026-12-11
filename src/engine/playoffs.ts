@@ -32,7 +32,7 @@ export function startPlayoffs(L: League, startDay: string) {
   pushNews(L, { kind: 'league', title: 'Стартует плей-офф Кубка Стэнли', body: series.map((s) => `${L.teams[s.hi].short} — ${L.teams[s.lo].short}`).join('\n'), important: true });
   if (isNhlGM(L)) {
     if (inPo) pushMsg(L, { from: `${L.owner.name}, владелец`, kind: 'owner', title: 'Мы в плей-офф', body: 'Отличная работа. Теперь начинается настоящий хоккей — каждый матч на вес золота.' });
-    else social(L, `${L.teams[L.user].short} пролетают мимо плей-офф. Кто ответит за это?`, { kind: 'fan', team: L.user });
+    else social(L, `${L.teams[L.user].short} не вышли в плей-офф НХЛ.`, { kind: 'fan', team: L.user });
   }
   if (userLg(L) === 'NHL') L.stops.push('playoffs');
 }

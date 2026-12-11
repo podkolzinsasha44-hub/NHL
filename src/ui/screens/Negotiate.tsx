@@ -73,7 +73,7 @@ export function NegotiateScreen({ params }: { params: Record<string, unknown> })
         <div className="glass rounded-2xl px-3 py-2"><div className="text-[10.5px] uppercase text-muted">Запрос</div><div className="num text-[17px] text-warn">{money(cur.ask.aav)}</div></div>
         <div className="glass rounded-2xl px-3 py-2"><div className="text-[10.5px] uppercase text-muted">Ваш кэп</div><div className="num text-[17px]">{money(capSpace(L, L.user))}</div></div>
       </div>
-      {kind === 'fa' && offers > 0 && <div className="text-[13px] text-warn mt-2 px-1">⚡ Есть предложения от {offers} клуб(ов). Агент выберет лучшее.</div>}
+      {kind === 'fa' && offers > 0 && <div className="text-[13px] text-warn mt-2 px-1">Другие клубы сделали предложений: {offers}.</div>}
       {block && <div className="text-[13px] text-bad mt-2 px-1">{block}</div>}
 
       {/* Chat */}

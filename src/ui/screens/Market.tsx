@@ -76,7 +76,7 @@ function TradeHub({ L, onAdvisor }: { L: League; onAdvisor: () => void }) {
       <Button variant="primary" size="lg" full className="mt-3" disabled={!open} onClick={() => nav.push('trade', {})}>Новый обмен</Button>
       <Card className="mt-3 !py-3" onClick={onAdvisor}>
         <div className="flex items-center gap-3">
-          <div className="text-2xl">🧭</div>
+
           <div className="flex-1 min-w-0">
             <div className="font-semibold text-[15px]">Кого усилить?</div>
             <div className="text-[13px] text-muted">Игроки, которых клубы готовы отдать, и советы под ваш стиль и слабые позиции</div>
@@ -131,7 +131,7 @@ function TradeTargets({ L }: { L: League }) {
       )}
       <Card className="!py-3">
         <div className="flex items-start gap-3">
-          <div className="text-2xl leading-none mt-0.5">🧭</div>
+
           <div className="flex-1 min-w-0">
             <div className="font-semibold text-[15px]">Стиль команды</div>
             <div className="text-[13.5px] text-muted mt-0.5">{a.style}</div>
@@ -244,7 +244,7 @@ function TargetList({ L, list, gamesLeft }: { L: League; list: TradeTarget[]; ga
     if (el && sc) setMargin(Math.round(el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop));
   });
   const virt = useVirtualizer({ count: list.length, getScrollElement: () => parent.current?.closest('main') ?? null, estimateSize: () => 66, overscan: 8, scrollMargin: margin });
-  if (!list.length) return <Empty icon="🔎" title="Никого" text="Под этот фильтр доступных игроков нет." />;
+  if (!list.length) return <Empty title="По этим фильтрам игроков нет" />;
   return (
     <div ref={parent} className="glass rounded-3xl mt-3 py-1 relative" style={{ height: virt.getTotalSize() + 8 }}>
       {virt.getVirtualItems().map((v) => {
@@ -285,7 +285,7 @@ function FreeAgents({ L }: { L: League }) {
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по имени" className="glass rounded-2xl w-full h-11 px-4 outline-none text-ink placeholder:text-faint mb-2" />
       <Chips value={pos} onChange={setPos} options={[{ v: 'all', label: `Все · ${freeAgents(L).length}` }, { v: 'F', label: 'Нападающие' }, { v: 'D', label: 'Защитники' }, { v: 'G', label: 'Вратари' }]} />
       {!list.length ? (
-        <Empty icon="🛒" title="Никого нет" text="Свободные агенты появятся 1 июля." />
+        <Empty title="Никого нет" text="Свободные агенты появятся 1 июля." />
       ) : (
         <div ref={parent} className="glass rounded-3xl mt-3 py-1 relative" style={{ height: virt.getTotalSize() + 8 }}>
           {virt.getVirtualItems().map((v) => {
@@ -319,7 +319,7 @@ function Extensions({ L }: { L: League }) {
       <Card className="mb-3 !py-3">
         <div className="text-[13.5px] text-muted">Контракты, которые истекают после сезона {seasonLabel(L.season)}. <Term k="ufa">UFA</Term> уйдут на рынок 1 июля, права на <Term k="rfa">RFA</Term> сохранятся квалификационным предложением.</div>
       </Card>
-      {!pending.length && !done.length && <Empty icon="✅" title="Продлевать некого" text="У всех ключевых игроков есть контракты." />}
+      {!pending.length && !done.length && <Empty title="Нет доступных продлений" text="У всех ключевых игроков есть контракты." />}
       {pending.length > 0 && (
         <div className="glass rounded-3xl py-1">
           {pending.map((p) => (
@@ -343,7 +343,7 @@ function Extensions({ L }: { L: League }) {
 function TradeLog({ L }: { L: League }) {
   const [mine, setMine] = useState<'all' | 'mine'>('all');
   const list = L.trades.filter((t) => (mine === 'mine' ? t.user : true));
-  if (!L.trades.length) return <Empty icon="🔁" title="Обменов пока нет" text="Здесь будут все сделки лиги с оценками экспертов." />;
+  if (!L.trades.length) return <Empty title="Обменов пока нет" text="Здесь будут все сделки лиги с оценками экспертов." />;
   return (
     <div>
       <Chips value={mine} onChange={setMine} options={[{ v: 'all', label: 'Вся лига' }, { v: 'mine', label: 'Мои сделки' }]} />

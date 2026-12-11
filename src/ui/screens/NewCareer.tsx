@@ -14,7 +14,7 @@ import { foreignCount, isForeignFor, KHL_BY_ID } from '../../engine/khlData';
 import { Button, Card, Chips, cx, Segmented, Spinner } from '../components/kit';
 import { Icon } from '../components/shell';
 import { NationBadge, PlayerPhoto, TeamLogo } from '../components/media';
-import { flag, money, POS_RU } from '../format';
+import { dateLong, flag, money, POS_RU } from '../format';
 import { Term } from '../components/Term';
 
 interface TeamInfo {
@@ -134,22 +134,20 @@ export function NewCareer({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="fixed inset-0 flex flex-col pt-safe">
-      <div className="flex items-center h-12 px-2 shrink-0">
+      <div className="screen-header flex items-center h-12 px-2 shrink-0">
         <button onClick={back} className="press w-11 h-11 flex items-center justify-center rounded-full" aria-label="Назад"><Icon name="back" /></button>
         <div className="font-display uppercase tracking-wide text-[18px]">{title}</div>
       </div>
       <AnimatePresence mode="wait">
         {step === 0 && (
           <motion.div key="s0" className="flex-1 flex flex-col min-h-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -30 }}>
-            <div className="scroll flex-1 px-4 pb-4 flex flex-col gap-3">
-              <div className="text-[14px] text-muted px-1 mt-1">Кем вы будете в мире хоккея?</div>
+            <div className="scroll flex-1 px-4 py-4 flex flex-col gap-2 w-full max-w-[640px] mx-auto">
               {([
-                { k: 'nhl', icon: '🏒', t: 'Генеральный менеджер НХЛ', d: '32 клуба, реальные составы 2026-27, потолок $104M, драфт и Кубок Стэнли.' },
-                { k: 'khl', icon: '🏆', t: 'Генеральный менеджер КХЛ', d: '22 клуба сезона 2026-27, потолок ₽950 млн, лимит легионеров и Кубок Гагарина.' },
-                { k: 'pro', icon: '⛸️', t: 'Карьера игрока', d: 'Создайте 18-летнего игрока в клубе КХЛ: драфт НХЛ, контракты, путь за океан, сборная.' },
+                { k: 'nhl', t: 'Генеральный менеджер НХЛ', d: '32 клуба, реальные составы 2026-27, потолок $104M, драфт и Кубок Стэнли.' },
+                { k: 'khl', t: 'Генеральный менеджер КХЛ', d: '22 клуба сезона 2026-27, потолок ₽950 млн, лимит легионеров и Кубок Гагарина.' },
+                { k: 'pro', t: 'Карьера игрока', d: 'Начните в 18 лет в клубе КХЛ. Доступны драфт НХЛ и матчи за сборную.' },
               ] as const).map((o) => (
                 <button key={o.k} onClick={() => { setKind(o.k); setSel(0); setStep(1); }} className="press glass rounded-3xl p-4 flex gap-4 items-center text-left">
-                  <div className="text-[36px]">{o.icon}</div>
                   <div className="flex-1 min-w-0">
                     <div className="font-display uppercase text-[18px] leading-tight">{o.t}</div>
                     <div className="text-[13px] text-muted mt-1">{o.d}</div>
@@ -157,9 +155,6 @@ export function NewCareer({ onBack }: { onBack: () => void }) {
                   <Icon name="back" size={18} className="rotate-180 text-muted" />
                 </button>
               ))}
-              <Card className="mt-1">
-                <div className="text-[12.5px] text-muted leading-relaxed">Во всех режимах живёт весь мир: НХЛ и КХЛ играют свои сезоны, игроки переходят между лигами, сборные едут на чемпионаты мира (каждый май) и Олимпиады (2030, 2034…). Движок честный и не подыгрывает никому.</div>
-              </Card>
             </div>
           </motion.div>
         )}
@@ -222,8 +217,8 @@ export function NewCareer({ onBack }: { onBack: () => void }) {
                       <div className="text-[12.5px] text-muted">Сила №{cur.rank} в КХЛ · ожидаемая роль: <b className="text-ink">{expectedRole(preview, cur.id, pos, startLv.ovr)}</b></div>
                     </div>
                   </div>
-                  {isForeignFor({ ctry } as Player, cur.id) && foreignCount(preview, cur.id) >= 5 && <div className="text-[12.5px] text-warn mt-2">В клубе уже 5 легионеров — для иностранца это сложный выбор.</div>}
-                  <div className="text-[12px] text-muted mt-2">В сильном клубе меньше игрового времени, в слабом — больше шансов сразу заиграть. Звенья ставит тренер по уровню игры.</div>
+                  {isForeignFor({ ctry } as Player, cur.id) && foreignCount(preview, cur.id) >= 5 && <div className="text-[12.5px] text-warn mt-2">В клубе уже 5 легионеров. Это может ограничить игровое время.</div>}
+                  <div className="text-[12px] text-muted mt-2">Тренер распределяет места в звеньях по рейтингу игроков.</div>
                 </Card>
               )}
             </div>
@@ -251,19 +246,19 @@ export function NewCareer({ onBack }: { onBack: () => void }) {
               <div className="text-[12px] uppercase tracking-wider text-muted px-1 mt-5 mb-1.5">Сложность</div>
               <Segmented value={difficulty} onChange={setDifficulty} options={[{ v: 'rookie', label: 'Новичок' }, { v: 'real', label: 'Реализм' }, { v: 'hard', label: 'Хардкор' }]} />
               <div className="text-[12.5px] text-muted mt-2 px-1">
-                {kind === 'pro' && `Старт: рейтинг ${startLv.ovr}, потолок развития ~${startLv.pot}. Дальше всё решают тренировки, игровое время и случай — как у всех.`}
-                {kind !== 'pro' && difficulty === 'rookie' && 'ИИ-менеджеры уступчивее, владелец терпеливее, скауты точнее. Шансы в матчах — те же.'}
-                {kind !== 'pro' && difficulty === 'real' && `Как в настоящей ${kind === 'khl' ? 'КХЛ' : 'НХЛ'}: жёсткие переговоры, требовательный владелец. Рекомендуем.`}
-                {kind !== 'pro' && difficulty === 'hard' && 'ИИ помнит обиды и торгуется жёстко, владелец нетерпелив. Шансы в матчах — те же.'}
+                {kind === 'pro' && `Старт: рейтинг ${startLv.ovr}, потолок развития ~${startLv.pot}.`}
+                {kind !== 'pro' && difficulty === 'rookie' && 'Клубы чаще идут на уступки, а отчёты скаутов точнее.'}
+                {kind !== 'pro' && difficulty === 'real' && 'Обычные условия переговоров и требования владельца.'}
+                {kind !== 'pro' && difficulty === 'hard' && 'Клубы реже идут на уступки, владелец быстрее теряет доверие.'}
               </div>
               <div className="text-[12px] uppercase tracking-wider text-muted px-1 mt-5 mb-1.5">Новые игроки каждый год</div>
               <Segmented value={size} onChange={setSize} options={[{ v: 'compact', label: 'Мало' }, { v: 'standard', label: 'Норма' }, { v: 'huge', label: 'Много' }]} />
-              <div className="text-[12.5px] text-muted mt-2 px-1">На старте все 4 300 хоккеистов реальные: НХЛ и её фарм, составы КХЛ, Европа, NCAA и юниорские лиги, сборные. С годами в мир приходят новые молодые игроки (~30 / ~220 / ~600 в год) и драфт-классы — их ещё нет в реальности, поэтому они вымышленные.</div>
+              <div className="text-[12.5px] text-muted mt-2 px-1">В настройках меняется число вымышленных новичков на сезон: ≈30, ≈220 или ≈600.</div>
               {kind !== 'pro' && (
-                <Toggle on={noFiring} set={setNoFiring} icon="🤝" title="Без увольнения" sub="Владелец может быть недоволен, но уволить вас не сможет" />
+                <Toggle on={noFiring} set={setNoFiring} title="Без увольнения" sub="Владелец может быть недоволен, но уволить вас не сможет" />
               )}
-              <Toggle on={intlRussia} set={setIntlRussia} icon="🌍" title="Россия и Беларусь на турнирах IIHF" sub="В реальности сборные отстранены с 2022 года. Включите, чтобы они играли ЧМ и Олимпиады" />
-              <Toggle on={ironman} set={setIronman} icon="🛡️" title={<Term k="ironman">Железный человек</Term>} sub="Один слот, никаких переигровок" />
+              <Toggle on={intlRussia} set={setIntlRussia} title="Россия и Беларусь на турнирах IIHF" sub="В реальности сборные отстранены с 2022 года. Включите, чтобы они играли ЧМ и Олимпиады" />
+              <Toggle on={ironman} set={setIronman} title={<Term k="ironman">Железный человек</Term>} sub="Один слот, никаких переигровок" />
               {kind !== 'pro' && (
                 <>
                   <div className="text-[12px] uppercase tracking-wider text-muted px-1 mt-5 mb-1.5">Сборная (необязательно)</div>
@@ -280,7 +275,7 @@ export function NewCareer({ onBack }: { onBack: () => void }) {
               )}
               <Card className="mt-5 mb-4">
                 <div className="text-[13px] text-muted leading-relaxed">
-                  Старт — <b className="text-ink">29 сентября 2026</b>. {kind === 'khl' ? 'КХЛ: 68 матчей, 16 команд в плей-офф, дедлайн обменов 25 января, Кубок Гагарина в мае.' : kind === 'pro' ? 'Первый драфт НХЛ для вас — 26 июня 2027. Первый чемпионат мира — май 2027 в Германии.' : 'Реальные составы 2026-27, 84 матча, потолок $104M.'} Шансы честные: движок не знает, за кого вы играете.
+                  Старт — <b className="text-ink">{kind === 'nhl' ? dateLong(preview.date) : 'сезон 2026–27'}</b>. {kind === 'khl' ? 'КХЛ: 68 матчей, 16 команд в плей-офф, дедлайн обменов 25 января, Кубок Гагарина в мае.' : kind === 'pro' ? 'Первый драфт НХЛ для вас — 26 июня 2027. Первый чемпионат мира — май 2027 в Германии.' : 'Реальные составы 2026-27, 84 матча, потолок $104M.'}
                 </div>
               </Card>
             </div>
@@ -313,13 +308,13 @@ function TeamCarousel({ preview, infos, sel, setSel, diffStars, scroller }: { pr
         return (
           <div key={t.id} className="snap-center shrink-0 w-[78vw] max-w-[340px]">
             <div
-              className={cx('relative rounded-[30px] p-[1.5px] transition-transform duration-300', i === sel ? 'scale-100' : 'scale-[0.94] opacity-70')}
-              style={{ background: `linear-gradient(140deg, ${tm.accent}, rgba(255,255,255,0.06) 50%, ${tm.secondary}55)` }}
+              className={cx('relative overflow-hidden rounded-xl border-t-[3px]', i === sel ? 'opacity-100' : 'opacity-70')}
+              style={{ borderTopColor: tm.accent }}
             >
-              <div className="rounded-[28.5px] p-5 h-[300px] flex flex-col relative overflow-hidden" style={{ background: `radial-gradient(120% 80% at 50% 0%, ${tm.primary}, #070b14 70%)` }}>
-                <div className="absolute -right-8 -top-8 opacity-[0.12]"><TeamLogo id={t.id} size={220} /></div>
+              <div className="p-4 h-[205px] flex flex-col relative overflow-hidden" style={{ background: `color-mix(in oklab, ${tm.primary} 35%, var(--color-surface))` }}>
+                <div className="absolute -right-8 -top-8 opacity-[0.12]"><TeamLogo id={t.id} size={176} /></div>
                 <div className="flex items-start justify-between relative">
-                  <TeamLogo id={t.id} size={84} />
+                  <TeamLogo id={t.id} size={64} />
                   <div className="text-right">
                     <div className="text-[11px] uppercase tracking-wider text-white/60">Сила</div>
                     <div className="num text-[30px] leading-none">#{t.rank}</div>
@@ -365,10 +360,9 @@ function Stars({ preview, cur }: { preview: League; cur: TeamInfo }) {
   );
 }
 
-function Toggle({ on, set, icon, title, sub }: { on: boolean; set: (v: boolean) => void; icon: string; title: React.ReactNode; sub: string }) {
+function Toggle({ on, set, title, sub }: { on: boolean; set: (v: boolean) => void; title: React.ReactNode; sub: string }) {
   return (
-    <button onClick={() => set(!on)} className="press glass rounded-2xl w-full p-4 mt-3 flex items-center gap-3 text-left">
-      <div className="text-[24px]">{icon}</div>
+    <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} className="press border-b border-divider w-full py-3 mt-2 flex items-center gap-3 text-left">
       <div className="flex-1">
         <div className="font-semibold text-[15px]">{title}</div>
         <div className="text-[12.5px] text-muted">{sub}</div>

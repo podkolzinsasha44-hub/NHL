@@ -1,5 +1,4 @@
-import { motion } from 'motion/react';
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ovrColor } from '../format';
 
 export function cx(...a: (string | number | false | null | undefined)[]) {
@@ -14,17 +13,19 @@ export function Button({
 }) {
   const sizes = { sm: 'h-9 px-3.5 text-[14px] rounded-xl', md: 'h-11 px-4 text-[15px] rounded-2xl', lg: 'h-[52px] px-5 text-[17px] rounded-2xl' };
   const variants: Record<BtnVariant, string> = {
-    primary: 'accent-bg text-white shadow-[0_8px_28px_-8px_var(--accent)] font-semibold',
-    gold: 'bg-[linear-gradient(135deg,#fff1c2,#e8c26a_45%,#a8812f)] text-[#1a1306] font-semibold shadow-[0_8px_28px_-10px_#e8c26a]',
-    good: 'bg-[linear-gradient(135deg,#5ef0b0,#22b97a)] text-[#04170e] font-semibold',
+    primary: 'primary-action font-semibold',
+    gold: 'bg-gold text-[#1a1306] font-semibold',
+    good: 'bg-good text-[#04170e] font-semibold',
     glass: 'glass text-ink font-medium',
     ghost: 'text-ink/80 font-medium',
     danger: 'bg-bad/15 text-bad border border-bad/30 font-semibold',
   };
   return (
     <button
-      onClick={disabled ? undefined : onClick}
-      className={cx('press inline-flex items-center justify-center gap-2 select-none whitespace-nowrap', sizes[size], variants[variant], full && 'w-full', disabled && 'opacity-40 pointer-events-none', className)}
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={cx('press inline-flex items-center justify-center gap-2 select-none', sizes[size], variants[variant], full && 'w-full', disabled && 'opacity-40', className)}
     >
       {icon}
       {children}
@@ -42,24 +43,19 @@ export function Card({ children, className, onClick, pad = true }: { children: R
 
 export function SectionTitle({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
   return (
-    <div className={cx('flex items-end justify-between px-1 mb-2.5 mt-6', className)}>
-      <h3 className="font-display uppercase tracking-[0.12em] text-[13px] text-muted">{children}</h3>
+    <div className={cx('flex items-baseline justify-between gap-3 mb-2 mt-6', className)}>
+      <h3 className="text-[15px] font-semibold text-ink">{children}</h3>
       {right}
     </div>
   );
 }
 
 export function Segmented<T extends string>({ value, options, onChange, className }: { value: T; options: { v: T; label: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
-  // Per instance: several screens with the same segments can be alive at once (hidden tabs).
-  const pill = `seg${useId()}`;
   return (
-    <div className={cx('glass rounded-2xl p-1 flex relative', options.length >= 5 ? 'gap-0.5' : 'gap-1', className)}>
+    <div className={cx('flex border-b border-divider', className)}>
       {options.map((o) => (
-        <button key={o.v} onClick={() => onChange(o.v)} className={cx('relative h-9 rounded-xl font-medium press', options.length >= 5 ? 'flex-auto px-1 text-[12.5px] tracking-[-0.01em]' : 'flex-1 text-[14px]')}>
-          {value === o.v && (
-            <motion.div layoutId={pill} className="absolute inset-0 rounded-xl bg-white/12 border border-white/10" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
-          )}
-          <span className={cx('relative', value === o.v ? 'text-ink' : 'text-muted')}>{o.label}</span>
+        <button key={o.v} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={cx('min-h-10 border-b-2 font-medium press', options.length >= 5 ? 'flex-auto px-1 text-[12px]' : 'flex-1 px-2 text-[14px]', value === o.v ? 'border-ice text-ink' : 'border-transparent text-muted')}>
+          {o.label}
         </button>
       ))}
     </div>
@@ -73,7 +69,7 @@ export function Chips<T extends string>({ value, options, onChange }: { value: T
         <button
           key={o.v}
           onClick={() => onChange(o.v)}
-          className={cx('press shrink-0 h-9 px-3.5 rounded-full text-[14px] font-medium border', value === o.v ? 'bg-white text-[#05070d] border-white' : 'glass text-ink/80')}
+          className={cx('press shrink-0 min-h-9 px-3 rounded-xl text-[13px] font-medium border', value === o.v ? 'bg-ink text-bg border-ink' : 'border-divider text-muted')}
         >
           {o.label}
         </button>
@@ -86,21 +82,15 @@ export function Meter({ value, max = 100, color, className, height = 6 }: { valu
   const w = Math.max(0, Math.min(1, value / max));
   return (
     <div className={cx('w-full rounded-full bg-white/8 overflow-hidden', className)} style={{ height }}>
-      <motion.div
-        className="h-full rounded-full"
-        initial={{ width: 0 }}
-        animate={{ width: `${w * 100}%` }}
-        transition={{ type: 'spring', stiffness: 120, damping: 22 }}
-        style={{ background: color ?? 'linear-gradient(90deg, color-mix(in oklab, var(--accent) 60%, white 0%), var(--accent))' }}
-      />
+      <div className="h-full rounded-full" style={{ width: (w * 100) + '%', backgroundColor: color ?? 'var(--accent)' }} />
     </div>
   );
 }
 
 export function Stat({ label, value, sub, accent, good, className }: { label: string; value: ReactNode; sub?: ReactNode; accent?: boolean; good?: boolean; className?: string }) {
   return (
-    <div className={cx('glass rounded-2xl px-3 py-2.5 min-w-0', className)}>
-      <div className="text-[11px] uppercase tracking-wider text-muted truncate">{label}</div>
+    <div className={cx('border-t border-divider px-1 py-2.5 min-w-0', className)}>
+      <div className="text-[12px] text-muted">{label}</div>
       <div className={cx('num text-[22px] leading-tight mt-0.5 truncate', accent && 'accent-text', good && 'text-good')}>{value}</div>
       {sub && <div className="text-[12px] text-muted truncate">{sub}</div>}
     </div>
@@ -119,12 +109,11 @@ export function Ovr({ v, size = 36, className }: { v: number; size?: number; cla
   );
 }
 
-export function Empty({ icon = '🏒', title, text, action }: { icon?: string; title: string; text?: string; action?: ReactNode }) {
+export function Empty({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center text-center py-12 px-6">
-      <div className="text-4xl mb-3">{icon}</div>
-      <div className="font-display text-[18px] uppercase tracking-wide">{title}</div>
-      {text && <div className="text-muted text-[14px] mt-1.5 max-w-[280px]">{text}</div>}
+    <div className="border-y border-divider py-5 px-1">
+      <div className="text-[15px] font-semibold">{title}</div>
+      {text && <div className="text-muted text-[14px] mt-1 max-w-[440px]">{text}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -133,7 +122,7 @@ export function Empty({ icon = '🏒', title, text, action }: { icon?: string; t
 export function Pill({ children, color, className }: { children: ReactNode; color?: string; className?: string }) {
   return (
     <span
-      className={cx('inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-medium whitespace-nowrap', className)}
+      className={cx('inline-flex items-center gap-1 min-h-5 px-1.5 rounded-[3px] text-[12px] font-medium whitespace-nowrap', className)}
       style={{ color: color ?? 'var(--color-ink)', background: color ? `color-mix(in oklab, ${color} 16%, transparent)` : 'rgba(255,255,255,0.08)' }}
     >
       {children}

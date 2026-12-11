@@ -49,7 +49,7 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
 
   if (!g) return null;
   const H = L.teams[g.h], A = L.teams[g.a];
-  const hs = live ? goals.filter((e) => e.team === g.h).length + (t >= endT ? 0 : 0) : g.hs ?? 0;
+  const hs = live ? goals.filter((e) => e.team === g.h).length : g.hs ?? 0;
   const as = live ? goals.filter((e) => e.team === g.a).length : g.as ?? 0;
   const period = Math.min(4, Math.floor(Math.min(t, 3599) / 1200) + 1);
   const clock = live ? (() => { const s = Math.max(0, 1200 - (t % 1200)); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; })() : 'Финал';
@@ -59,23 +59,23 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
   return (
     <div className="absolute inset-0 flex flex-col bg-[#05070d]">
       <div className="arena" style={{ position: 'absolute' }} />
-      <div className="relative pt-safe flex items-center h-14 px-2 z-10">
+      <div className="screen-header relative pt-safe flex items-center min-h-14 px-2 z-10 shrink-0">
         <button onClick={close} className="press w-11 h-11 rounded-full flex items-center justify-center" aria-label="Закрыть"><Icon name="close" /></button>
         <div className="flex-1 text-center font-display uppercase tracking-widest text-[13px] text-muted">{g.series ? 'Плей-офф' : g.special === 'classic' ? 'Winter Classic' : 'Матч-центр'} · {dateLong(g.day)}</div>
         <div className="w-11" />
       </div>
       {/* Scoreboard */}
-      <div className="relative mx-3 rounded-[26px] overflow-hidden p-[1px]" style={{ background: `linear-gradient(90deg, ${H.accent}, rgba(255,255,255,0.1), ${A.accent})` }}>
-        <div className="rounded-[25px] px-4 py-4" style={{ background: `linear-gradient(90deg, color-mix(in oklab, ${H.primary} 55%, #070b14), #070b14 50%, color-mix(in oklab, ${A.primary} 55%, #070b14))` }}>
+      <div className="relative mt-3 mx-3 sm:w-full sm:max-w-[720px] sm:mx-auto border-y border-divider bg-surface shrink-0">
+        <div className="px-4 py-3">
           <div className="flex items-center">
             <div className="flex-1 flex flex-col items-center"><TeamLogo id={g.h} size={60} /><div className="font-display uppercase mt-1 text-[14px]">{H.short}</div></div>
             <div className="flex flex-col items-center px-2">
-              <div className="num text-[54px] leading-none tracking-tight">
-                <motion.span key={`h${hs}`} initial={{ scale: 1.5, color: '#fff' }} animate={{ scale: 1 }}>{hs}</motion.span>
+              <div className="num text-[42px] leading-none tracking-tight">
+                <motion.span key={`h${hs}`} initial={{ scale: 1.12 }} animate={{ scale: 1 }}>{hs}</motion.span>
                 <span className="text-white/30 mx-2">:</span>
-                <motion.span key={`a${as}`} initial={{ scale: 1.5 }} animate={{ scale: 1 }}>{as}</motion.span>
+                <motion.span key={`a${as}`} initial={{ scale: 1.12 }} animate={{ scale: 1 }}>{as}</motion.span>
               </div>
-              <div className={cx('mt-1 px-3 h-6 rounded-full text-[12px] font-semibold flex items-center', live ? 'bg-bad/90 text-white pulse-soft' : 'bg-white/10')}>
+              <div className={cx('mt-1 px-3 h-6 rounded-full text-[12px] font-semibold flex items-center', live ? 'bg-bad/20 text-bad' : 'bg-white/10')}>
                 {live ? `${period <= 3 ? `${period}-й` : 'ОТ'} · ${clock}` : `Финал${g.ot ? ` · ${g.ot}` : ''}`}
               </div>
             </div>
@@ -92,11 +92,8 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
 
       <AnimatePresence>
         {flash && (
-          <motion.div className="absolute inset-x-0 top-[38%] z-20 flex justify-center pointer-events-none" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 1.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 300, damping: 15 }}>
-            <div className="text-center">
-              <div className="font-display uppercase text-[64px] leading-none tracking-wider" style={{ color: L.teams[flash.team]?.accent, textShadow: `0 0 40px ${L.teams[flash.team]?.accent}` }}>ГОЛ!</div>
-              <div className="glass-strong rounded-2xl px-4 py-2 mt-2 text-[15px]">{flash.text}</div>
-            </div>
+          <motion.div className="absolute inset-x-0 top-[38%] z-20 flex justify-center px-4 pointer-events-none" initial={{ y: -4, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="glass-strong rounded-xl px-4 py-2 text-[14px]">{flash.text}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -118,8 +115,7 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
                   <div className="w-12 text-[11.5px] text-muted tnum">{e.type === 'period' || e.type === 'so' ? '' : `${e.p <= 3 ? e.p : 'ОТ'} · ${fmtT(e.t)}`}</div>
                   {e.team ? <TeamLogo id={e.team} size={22} /> : <div className="w-[22px]" />}
                   <div className={cx('flex-1 text-[14px]', e.type === 'goal' && 'font-semibold', e.type === 'period' && 'text-muted font-display uppercase text-[12px] tracking-wider')}>
-                    {e.type === 'goal' ? `🚨 ${e.text}` : e.type === 'penalty' ? `⛔ ${e.text}` : e.text}
-                    {e.type === 'goal' && <div className="text-[12.5px] text-muted font-normal mt-0.5">{COMMENT[(e.t + (e.players?.[0] ?? 0)) % COMMENT.length]}</div>}
+                    {e.text}
                   </div>
                   {e.score && e.type === 'goal' && <div className="num text-[15px]">{e.score[0]}:{e.score[1]}</div>}
                 </motion.div>
@@ -166,7 +162,7 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
                         </div>
                       ))}
                       <div className="flex px-3 h-9 items-center text-[13.5px] border-t hairline">
-                        <span className="flex-1">🥅 {side.goalie.fn[0]}. {side.goalie.ln}</span>
+                        <span className="flex-1">Вратарь · {side.goalie.fn[0]}. {side.goalie.ln}</span>
                         <span className="text-muted">{side.saves} сейвов</span>
                       </div>
                     </Card>
@@ -181,19 +177,6 @@ export function MatchScreen({ params }: { params: Record<string, unknown> }) {
     </div>
   );
 }
-
-const COMMENT = [
-  'Какой бросок! Вратарь даже не шелохнулся.',
-  'Добивание на пятаке — классика жанра.',
-  'Розыгрыш в одно касание, защита разорвана!',
-  'Бросок в «домик» — без шансов.',
-  'Шайба проходит через частокол ног!',
-  'Выход один на один — и холодная реализация.',
-  'Щелчок с синей линии, вратарь закрыт.',
-  'Подставил клюшку под бросок — и шайба в сетке.',
-  'Трибуны взрываются!',
-  'Перехват в средней зоне и мгновенный отрыв.',
-];
 
 function fmtT(t: number) {
   const s = t % 1200;

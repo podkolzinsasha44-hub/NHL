@@ -341,7 +341,7 @@ export function proDaily(L: League) {
   if (s.pts >= 100) unlock(L, 'pro_100');
   if (prev.nhlGp === 0 && s.nhlGp > 0) {
     pushNews(L, { kind: 'milestone', important: true, title: `${p.fn} ${p.ln} дебютирует в НХЛ!`, players: [p.id], team: p.team ?? undefined });
-    social(L, `Ещё один парень из КХЛ добрался до НХЛ: ${p.fn} ${p.ln} провёл первый матч 👏`, { kind: 'insider', players: [p.id] });
+    social(L, `${p.fn} ${p.ln} дебютировал в НХЛ.`, { kind: 'insider', players: [p.id] });
   }
   if (!prev.rights && s.rights && p.dr) {
     unlock(L, 'pro_drafted');

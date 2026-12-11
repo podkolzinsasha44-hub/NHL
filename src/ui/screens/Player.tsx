@@ -65,7 +65,7 @@ function Facts({ L, p }: { L: League; p: Player }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {items.map(([k, v]) => (
-        <div key={k} className="glass rounded-2xl px-3 py-2">
+        <div key={k} className="border-t border-divider py-2 px-1">
           <div className="text-[10.5px] uppercase tracking-wider text-muted">{k === 'Потенциал' ? <Term k="pot">{k}</Term> : k}</div>
           <div className="num text-[17px] mt-0.5 truncate">{v}</div>
         </div>
@@ -93,7 +93,7 @@ function Actions({ L, p }: { L: League; p: Player }) {
       if (p.st === 'NHL') btns.push(<Button key="down" onClick={() => { if (sendDown(p) === 'needs-waivers') setConfirm('waive'); }}>В {lb.farm}</Button>);
       if (p.st === 'AHL') btns.push(<Button key="up" onClick={() => callUp(p)}>В основу</Button>);
       if (p.c && p.c.type !== 'ELC') btns.push(<Button key="bo" variant="danger" onClick={() => setConfirm('buyout')}>Выкуп</Button>);
-      if (p.pos !== 'G' && p.st === 'NHL' && L.teams[L.user].captain !== p.id) btns.push(<Button key="cap" onClick={() => { useGame.getState().act((L) => (L.teams[L.user].captain = p.id)); useGame.getState().toast(`${p.ln} — новый капитан`, 'good'); }}>Капитан ©</Button>);
+      if (p.pos !== 'G' && p.st === 'NHL' && L.teams[L.user].captain !== p.id) btns.push(<Button key="cap" onClick={() => { useGame.getState().act((L) => (L.teams[L.user].captain = p.id)); useGame.getState().toast(`${p.ln} — новый капитан`, 'good'); }}>Назначить капитаном</Button>);
       if (ageOn(p.bd, L.date) <= 26) btns.push(<Button key="focus" onClick={() => setFocus(true)}>Фокус развития</Button>);
     } else if (!p.c) {
       btns.push(<Button key="elc" variant="primary" onClick={() => signElc(p)}>Подписать ELC</Button>);
@@ -162,7 +162,7 @@ function Info({ L, p }: { L: League; p: Player }) {
     <div>
       {p.inj && (
         <Card className="mt-4 border-bad/30 flex gap-3 items-center">
-          <div className="text-2xl">🩹</div>
+
           <div><div className="font-semibold">{p.inj.type}</div><div className="text-[13px] text-muted">Восстановление: ещё {p.inj.days} дн.</div></div>
         </Card>
       )}
@@ -174,7 +174,6 @@ function Info({ L, p }: { L: League; p: Player }) {
           <div className="flex flex-col gap-2">
             {p.tr.map((t) => (
               <Card key={t} className="flex items-center gap-3 !py-3">
-                <div className="text-2xl">{TRAIT_RU[t]?.icon}</div>
                 <div><div className="font-semibold text-[15px]">{TRAIT_RU[t]?.name}</div><div className="text-[13px] text-muted">{TRAIT_RU[t]?.desc}</div></div>
               </Card>
             ))}
@@ -183,8 +182,8 @@ function Info({ L, p }: { L: League; p: Player }) {
       )}
       {(p.spd || p.shs) && (
         <div className="grid grid-cols-2 gap-2 mt-3">
-          {p.spd && <div className="glass rounded-2xl px-3 py-2"><div className="text-[10.5px] uppercase text-muted">Макс. скорость (EDGE)</div><div className="num text-[19px]">{p.spd} км/ч</div></div>}
-          {p.shs && <div className="glass rounded-2xl px-3 py-2"><div className="text-[10.5px] uppercase text-muted">Сильнейший бросок</div><div className="num text-[19px]">{p.shs} км/ч</div></div>}
+          {p.spd && <div className="border-t border-divider py-2 px-1"><div className="text-[10.5px] uppercase text-muted">Макс. скорость (EDGE)</div><div className="num text-[19px]">{p.spd} км/ч</div></div>}
+          {p.shs && <div className="border-t border-divider py-2 px-1"><div className="text-[10.5px] uppercase text-muted">Сильнейший бросок</div><div className="num text-[19px]">{p.shs} км/ч</div></div>}
         </div>
       )}
       <SectionTitle>Скаутский отчёт</SectionTitle>
@@ -192,7 +191,7 @@ function Info({ L, p }: { L: League; p: Player }) {
       <SectionTitle>Состояние</SectionTitle>
       <div className="grid grid-cols-2 gap-2">
         <Card className="!py-3"><div className="text-[11px] uppercase text-muted"><Term k="morale">Мораль</Term></div><div className="num text-[22px]">{p.morale}</div><Meter value={p.morale} color={p.morale < 35 ? '#ff5a5f' : p.morale < 60 ? '#ffb547' : '#3ddc97'} /></Card>
-        <Card className="!py-3"><div className="text-[11px] uppercase text-muted"><Term k="form">Форма</Term></div><div className="num text-[22px]">{p.form > 0.25 ? '🔥' : p.form < -0.25 ? '🧊' : '—'} {(p.form * 10).toFixed(1)}</div><Meter value={p.form + 1} max={2} /></Card>
+        <Card className="!py-3"><div className="text-[11px] uppercase text-muted"><Term k="form">Форма</Term></div><div className="num text-[22px]">{(p.form * 10).toFixed(1)}</div><Meter value={p.form + 1} max={2} /></Card>
       </div>
       {hist.length >= 2 && (
         <>
@@ -205,7 +204,7 @@ function Info({ L, p }: { L: League; p: Player }) {
           <SectionTitle>Награды</SectionTitle>
           <div className="flex flex-wrap gap-2">
             {(p.intl ?? []).filter((x) => x.split(':').length === 3).map((m) => { const [k, y, c] = m.split(':'); return <Pill key={m} color={c === 'gold' ? '#e8c26a' : c === 'silver' ? '#c9d4e4' : '#c08a5a'}>{c === 'gold' ? '🥇' : c === 'silver' ? '🥈' : '🥉'} {KIND_RU[k as 'wc' | 'og']}-{y}</Pill>; })}
-            {p.awards.map((a) => { const [k, y] = a.split(':'); return <Pill key={a} color="#e8c26a">🏆 {AWARD_NAMES[k]?.split(' — ')[0] ?? k} {y}</Pill>; })}
+            {p.awards.map((a) => { const [k, y] = a.split(':'); return <Pill key={a} color="#e8c26a">{AWARD_NAMES[k]?.split(' — ')[0] ?? k} {y}</Pill>; })}
           </div>
         </>
       )}

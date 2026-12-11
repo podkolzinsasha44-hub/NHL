@@ -511,10 +511,10 @@ function finish(L: League, T: Tournament) {
   const [gold, silver, bronze] = T.medals;
   pushNews(L, {
     kind: 'league', important: true,
-    title: `🥇 ${NATIONS[gold].name} — ${T.kind === 'og' ? 'олимпийские чемпионы' : 'чемпионы мира'} ${T.year}!`,
+    title: `${NATIONS[gold].name} — ${T.kind === 'og' ? 'олимпийские чемпионы' : 'чемпионы мира'} ${T.year}!`,
     body: `Серебро — ${NATIONS[silver].name}, бронза — ${NATIONS[bronze].name}.${mvp ? ` MVP турнира: ${mvp.fn} ${mvp.ln}.` : ''}${top ? ` Лучший бомбардир: ${top.fn} ${top.ln} (${tv}).` : ''}`,
   });
-  social(L, `${NATIONS[gold].name} ${T.kind === 'og' ? 'берёт олимпийское золото' : 'выигрывает чемпионат мира'}! ${hash01(T.year, 3) < 0.5 ? 'Какой турнир!' : 'Заслуженно.'}`, { kind: 'fan' });
+  social(L, `${NATIONS[gold].name} ${T.kind === 'og' ? 'берёт олимпийское золото' : 'выигрывает чемпионат мира'} ${T.year}.`, { kind: 'fan' });
   // User involvement
   if (I.coach && T.teams.includes(I.coach) && isGM(L)) {
     const place = rank.indexOf(I.coach) + 1;

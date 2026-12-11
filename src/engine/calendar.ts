@@ -52,7 +52,7 @@ function playerOfMonth(L: League) {
   }
   const p = L.players[best.id];
   pushNews(L, { kind: 'award', title: `Игрок месяца: ${p.fn} ${p.ln} (${p.team}) — ${best.v} очков в ${months[m]}`, players: [p.id], team: p.team ?? undefined, important: p.team === L.user });
-  if (p.team === L.user) social(L, `${p.ln} — игрок месяца в НХЛ! Его карточка теперь особенная ✨`, { kind: 'fan', team: L.user, players: [p.id] });
+  if (p.team === L.user) social(L, `${p.ln} — игрок месяца в НХЛ.`, { kind: 'fan', team: L.user, players: [p.id] });
 }
 
 function worldJuniors(L: League) {
@@ -68,7 +68,7 @@ function worldJuniors(L: League) {
   if (down) down.pot = Math.max(down.ovr, down.pot - 2);
   const mvp = up[0];
   pushNews(L, { kind: 'league', title: `МЧМ: MVP турнира — ${mvp.fn} ${mvp.ln} (${mvp.ctry})${mvp.team ? `, проспект ${mvp.team}` : ''}`, body: `Ещё один проспект, поднявший акции: ${up[1]?.fn ?? ''} ${up[1]?.ln ?? ''}. Скауты переписывают рейтинги.`, players: up.map((p) => p.id) });
-  if (up.some((p) => p.team === L.user)) social(L, 'Наш проспект зажёг на молодёжном чемпионате мира! Будущее выглядит ярко', { kind: 'fan', team: L.user });
+  if (up.some((p) => p.team === L.user)) social(L, 'Отчёт по проспектам обновлён после молодёжного чемпионата мира.', { kind: 'fan', team: L.user });
 }
 
 function allStar(L: League) {

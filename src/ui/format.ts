@@ -16,20 +16,20 @@ export const ATTR_SHORT: Record<string, string> = {
   po: 'ПОЗ', rf: 'РЕА', rb: 'ОТС', pk: 'КЛШ', cs: 'СТБ', mn: 'ПСИ',
 };
 
-export const TRAIT_RU: Record<string, { name: string; icon: string; desc: string }> = {
-  sniper: { name: 'Снайпер', icon: '🎯', desc: 'Убийственная реализация бросков' },
-  playmaker: { name: 'Плеймейкер', icon: '🧠', desc: 'Создаёт моменты партнёрам' },
-  speed: { name: 'Скорость', icon: '⚡', desc: 'Один из самых быстрых в лиге (данные NHL EDGE)' },
-  cannon: { name: 'Пушка', icon: '💥', desc: 'Самый мощный бросок в лиге' },
-  twoway: { name: 'Двусторонний', icon: '🔄', desc: 'Силён и в атаке, и в обороне' },
-  enforcer: { name: 'Тафгай', icon: '🥊', desc: 'Силовая игра, защищает партнёров' },
-  blocker: { name: 'Блокировщик', icon: '🧱', desc: 'Ложится под броски' },
-  faceoff: { name: 'Мастер вбрасываний', icon: '🎲', desc: 'Выигрывает больше 55% вбрасываний' },
-  quarterback: { name: 'Квотербек', icon: '🎮', desc: 'Дирижёр большинства с синей линии' },
-  ironman: { name: 'Железный человек', icon: '🛡️', desc: 'Почти не пропускает матчи' },
-  leader: { name: 'Лидер', icon: '©️', desc: 'Поднимает раздевалку' },
-  wall: { name: 'Стена', icon: '🧤', desc: 'Элитный стабильный вратарь' },
-  clutch: { name: 'Клатч', icon: '🔥', desc: 'Лучше всего играет в решающие моменты' },
+export const TRAIT_RU: Record<string, { name: string; desc: string }> = {
+  sniper: { name: 'Снайпер', desc: 'Высокая точность бросков' },
+  playmaker: { name: 'Плеймейкер', desc: 'Создаёт моменты партнёрам' },
+  speed: { name: 'Скорость', desc: 'Один из самых быстрых в лиге (данные NHL EDGE)' },
+  cannon: { name: 'Пушка', desc: 'Самый мощный бросок в лиге' },
+  twoway: { name: 'Двусторонний', desc: 'Силён и в атаке, и в обороне' },
+  enforcer: { name: 'Тафгай', desc: 'Силовая игра, защищает партнёров' },
+  blocker: { name: 'Блокировщик', desc: 'Ложится под броски' },
+  faceoff: { name: 'Мастер вбрасываний', desc: 'Выигрывает больше 55% вбрасываний' },
+  quarterback: { name: 'Квотербек', desc: 'Организует атаки большинства с синей линии' },
+  ironman: { name: 'Железный человек', desc: 'Почти не пропускает матчи' },
+  leader: { name: 'Лидер', desc: 'Поддерживает мораль команды' },
+  wall: { name: 'Стена', desc: 'Стабильно отражает броски' },
+  clutch: { name: 'Клатч', desc: 'Лучше всего играет в решающие моменты' },
 };
 
 const FLAGS: Record<string, string> = {

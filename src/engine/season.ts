@@ -123,7 +123,7 @@ function applyGame(L: League, g: Game, box: MatchBox) {
     if (s.p.susp && s.p.susp > 0) s.p.susp--;
     if (s.g >= 3) {
       pushNews(L, { kind: 'game', title: `Хет-трик! ${s.p.fn} ${s.p.ln} (${s.p.team})`, players: [s.id], team: s.p.team ?? undefined });
-      if (s.p.team === L.user) social(L, `🎩🎩🎩 ${s.p.ln} оформляет хет-трик! Шляпы летят на лёд`, { kind: 'fan', team: L.user, players: [s.id] });
+      if (s.p.team === L.user) social(L, `${s.p.ln} забил три гола.`, { kind: 'fan', team: L.user, players: [s.id] });
     }
   }
   // Goalies

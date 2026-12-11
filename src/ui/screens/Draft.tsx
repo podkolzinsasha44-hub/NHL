@@ -32,7 +32,7 @@ export function DraftScreen() {
       )}
       <Card className="!py-3">
         <div className="flex items-center gap-3">
-          <div className="text-[26px]">🎟️</div>
+
           <div className="flex-1">
             <div className="text-[13px] text-muted">Ваши выборы</div>
             <div className="text-[14.5px]">{myPicks.length ? myPicks.map((p) => (p.slot ? `№${p.slot}` : `${p.round}-й р.`)).join(' · ') : 'нет выборов в этом драфте'}</div>
@@ -42,7 +42,7 @@ export function DraftScreen() {
       </Card>
       {L.draft?.lottery && (
         <Card className="mt-2 !py-3" onClick={() => nav.openModal('lottery')}>
-          <div className="flex items-center gap-3"><div className="text-[24px]">🎱</div><div className="flex-1"><div className="font-semibold">Лотерея проведена</div><div className="text-[12.5px] text-muted">1-й выбор: {L.teams[L.draft.lottery[0].team].name}</div></div><Pill>смотреть</Pill></div>
+          <div className="flex items-center gap-3"><div className="flex-1"><div className="font-semibold">Лотерея проведена</div><div className="text-[12.5px] text-muted">1-й выбор: {L.teams[L.draft.lottery[0].team].name}</div></div><Pill>смотреть</Pill></div>
         </Card>
       )}
       <div className="mt-3"><Chips value={tab} onChange={setTab} options={[{ v: 'rank', label: 'Рейтинг ЦСБ' }, { v: 'board', label: `Мой board · ${board.length}` }, { v: 'mine', label: 'Мои проспекты' }, { v: 'order', label: <Term k="lottery">Лотерея</Term> }]} /></div>
@@ -68,7 +68,7 @@ export function DraftScreen() {
             </div>
           ))}
         </div>
-      ) : <Empty icon="📋" title="Board пуст" text="Добавляйте проспектов звёздочкой из рейтинга. Если не успеете выбрать сами, ассистент возьмёт лучшего из вашего списка." />)}
+      ) : <Empty title="Список проспектов пуст" text="Добавляйте проспектов звёздочкой из рейтинга. Если не успеете выбрать сами, ассистент возьмёт лучшего из вашего списка." />)}
       {tab === 'mine' && <MyProspects L={L} />}
       {tab === 'rank' && L.draft?.mocks && !L.draft.done && (
         <>
@@ -106,8 +106,8 @@ function ProspectRow({ L, p, rank, onBoard, toggle }: { L: League; p: Player; ra
           <div className="w-12 h-1 rounded-full bg-white/10 mt-1 overflow-hidden"><div className="h-full bg-ice" style={{ width: `${know * 100}%` }} /></div>
         </div>
       </div>
-      <button onClick={toggle} className="press w-10 h-11 flex items-center justify-center" aria-label="В board"><Icon name="star" size={20} className={onBoard ? 'text-gold fill-gold' : 'text-faint'} /></button>
-      <button onClick={() => { const ok = useGame.getState().act((L) => sendScout(L, p.id)); useGame.getState().toast(ok ? `Скаут поехал смотреть ${p.ln}` : 'Все скауты заняты до понедельника', ok ? 'good' : 'bad'); }} className="press w-10 h-11 flex items-center justify-center text-[17px]" aria-label="Скаут">🔭</button>
+      <button onClick={toggle} className="press w-10 h-11 flex items-center justify-center" aria-label="В список проспектов"><Icon name="star" size={20} className={onBoard ? 'text-gold fill-gold' : 'text-faint'} /></button>
+      <button onClick={() => { const ok = useGame.getState().act((L) => sendScout(L, p.id)); useGame.getState().toast(ok ? `Назначен просмотр: ${p.ln}` : 'Все скауты заняты до понедельника', ok ? 'good' : 'bad'); }} className="press w-10 h-11 flex items-center justify-center text-[17px]" aria-label="Скаут"><Icon name="search" size={18} /></button>
     </div>
   );
 }
@@ -189,7 +189,7 @@ export function DraftRoom() {
     <Screen title={`Драфт ${D.year}`} subtitle={D.done ? 'Завершён' : `Выбор №${D.current + 1} из ${D.order.length}`}>
       {D.done ? (
         <Card className="text-center !py-6">
-          <div className="text-[40px]">🎉</div>
+
           <div className="font-display uppercase text-[22px] mt-2">Драфт завершён</div>
           <Button variant="primary" className="mt-4" onClick={() => nav.go('roster', 'roster', { view: 'rights' })}>Мои проспекты</Button>
         </Card>

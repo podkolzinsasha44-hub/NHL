@@ -69,7 +69,7 @@ export function announceAwards(L: League, awards: Record<string, number>) {
     if (!p) continue;
     p.awards.push(`${k}:${L.season}`);
     lines.push(`${AWARD_NAMES[k]}: ${p.fn} ${p.ln} (${p.team ?? '—'})`);
-    if (p.team === L.user) social(L, `${p.fn} ${p.ln} получает ${AWARD_NAMES[k].split(' — ')[0]}! 🏆`, { kind: 'fan', team: L.user, players: [p.id] });
+    if (p.team === L.user) social(L, `${p.fn} ${p.ln} получает ${AWARD_NAMES[k].split(' — ')[0]}.`, { kind: 'fan', team: L.user, players: [p.id] });
   }
   pushNews(L, { kind: 'award', title: `Награды НХЛ ${L.season}-${String((L.season + 1) % 100).padStart(2, '0')}`, body: lines.join('\n'), important: true });
 }

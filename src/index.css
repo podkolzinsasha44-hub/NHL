@@ -3,15 +3,20 @@
 @theme {
   --font-display: "Oswald Variable", "Oswald", "Arial Narrow", system-ui, sans-serif;
   --font-sans: "Inter Variable", "Inter", -apple-system, system-ui, sans-serif;
-  --color-bg: #05070d;
-  --color-ink: #eaf2ff;
-  --color-muted: #8b98ae;
-  --color-faint: #56627a;
+  --color-bg: #101520;
+  --color-ink: #edf0f4;
+  --color-muted: #a9b4c3;
+  --color-faint: #8996a9;
+  --color-surface: #171e2b;
+  --color-divider: #303b4b;
   --color-ice: #7fd3ff;
   --color-gold: #e8c26a;
   --color-good: #3ddc97;
   --color-bad: #ff5a5f;
   --color-warn: #ffb547;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.625rem;
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -75,6 +80,23 @@ textarea {
 button {
   cursor: pointer;
 }
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-ice);
+  outline-offset: -2px;
+}
+
+.primary-action {
+  background-color: #e3eaf3;
+  color: #141d2a;
+}
+
+.screen-header {
+  background-color: var(--app-edge-bg);
+  border-bottom: 1px solid var(--color-divider);
+}
 
 .font-display {
   font-family: var(--font-display);
@@ -88,7 +110,6 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
-/* Glass surfaces */
 .glass {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -103,7 +124,7 @@ button {
 }
 
 .tabbar {
-  background: linear-gradient(180deg, rgba(20, 28, 44, 0.94), var(--app-edge-bg));
+  background-color: var(--app-edge-bg);
   border-width: 1px 0 0;
 }
 
@@ -111,36 +132,7 @@ button {
   padding-bottom: var(--tabbar-inset);
 }
 .hairline {
-  border-color: rgba(255, 255, 255, 0.07);
-}
-.shine {
-  position: relative;
-  overflow: hidden;
-}
-.shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.16) 45%, transparent 60%);
-  transform: translateX(-120%);
-  animation: shine 4.5s var(--ease-spring) infinite;
-  pointer-events: none;
-}
-@keyframes shine {
-  0%, 55% { transform: translateX(-120%); }
-  85%, 100% { transform: translateX(120%); }
-}
-.holo {
-  background: conic-gradient(from var(--holo-angle, 0deg), #ff8ad8, #7fd3ff, #9dffb0, #ffe27a, #ff8ad8);
-  animation: holo 6s linear infinite;
-}
-@property --holo-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-@keyframes holo {
-  to { --holo-angle: 360deg; }
+  border-color: var(--color-divider);
 }
 .text-gradient-gold {
   background: linear-gradient(180deg, #fff3c9 0%, #e8c26a 50%, #a8812f 100%);
@@ -148,17 +140,11 @@ button {
   background-clip: text;
   color: transparent;
 }
-.text-gradient-ice {
-  background: linear-gradient(180deg, #ffffff 0%, #9fe0ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 .accent-bg {
-  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 100%, white 8%), color-mix(in oklab, var(--accent) 70%, black 30%));
+  background-color: var(--accent);
 }
 .accent-text {
-  color: var(--accent);
+  color: color-mix(in oklab, var(--accent) 65%, #e5edf8);
 }
 
 /* Safe areas */
@@ -189,10 +175,9 @@ button {
 
 /* Pressable feedback */
 .press {
-  transition: transform 160ms var(--ease-spring), opacity 160ms;
+  transition: opacity 120ms ease;
 }
 .press:active {
-  transform: scale(0.97);
   opacity: 0.85;
 }
 
@@ -206,7 +191,7 @@ button {
     radial-gradient(120% 60% at 50% -10%, color-mix(in oklab, var(--team) 70%, transparent) 0%, transparent 60%),
     radial-gradient(80% 40% at 100% 0%, color-mix(in oklab, var(--accent) 22%, transparent) 0%, transparent 70%),
     radial-gradient(60% 50% at 0% 100%, rgba(127, 211, 255, 0.07) 0%, transparent 70%),
-    #05070d;
+    var(--app-edge-bg);
 }
 .arena::after {
   content: "";
@@ -248,98 +233,6 @@ button {
 }
 .spin {
   animation: spin 1s linear infinite;
-}
-
-/* ---------- Player card rarity effects ---------- */
-.card-foil {
-  background: conic-gradient(from var(--holo-angle, 0deg), #ff8ad8, #ffd36e, #9dffb0, #7fd3ff, #c59bff, #ff8ad8);
-  animation: holo 6s linear infinite;
-}
-.card-foil-fast {
-  animation-duration: 3.2s;
-}
-.card-rays {
-  position: absolute;
-  inset: -50%;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.09) 0deg 5deg, transparent 5deg 15deg);
-  animation: spin 48s linear infinite;
-  will-change: transform;
-}
-.card-aurora {
-  position: absolute;
-  inset: -45%;
-  background: conic-gradient(from 0deg, #ff5ec4, #ffd36e, #5effc8, #5ec8ff, #b45eff, #ff5ec4);
-  filter: blur(28px);
-  opacity: 0.42;
-  animation: spin 16s linear infinite;
-  will-change: transform;
-}
-.card-sparkles::before,
-.card-sparkles::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1.6px 1.6px at 12% 18%, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 78% 12%, #fff, transparent),
-    radial-gradient(1.8px 1.8px at 88% 38%, #fff8d6, transparent),
-    radial-gradient(1.2px 1.2px at 24% 52%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 64% 28%, #e8f7ff, transparent),
-    radial-gradient(1.2px 1.2px at 42% 8%, #fff, transparent),
-    radial-gradient(1.6px 1.6px at 92% 66%, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 8% 72%, #ffe9fb, transparent);
-  animation: twinkle 2.6s ease-in-out infinite alternate;
-}
-.card-sparkles::after {
-  transform: translate(7%, 11%) scale(1.05);
-  animation-delay: -1.3s;
-  animation-duration: 3.4s;
-}
-@keyframes twinkle {
-  0% { opacity: 0.15; }
-  100% { opacity: 1; }
-}
-.card-aura {
-  position: absolute;
-  inset: -10px;
-  border-radius: 36px;
-  filter: blur(18px);
-  opacity: 0.55;
-  animation: aura 2.8s ease-in-out infinite alternate;
-  will-change: transform, opacity;
-}
-@keyframes aura {
-  from { opacity: 0.35; transform: scale(0.98); }
-  to { opacity: 0.85; transform: scale(1.03); }
-}
-.card-lines {
-  background-image: repeating-linear-gradient(135deg, rgba(255, 231, 163, 0.09) 0 1px, transparent 1px 9px);
-}
-.card-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.3px);
-  background-size: 9px 9px;
-}
-.shine-fast::after {
-  animation-duration: 2.8s;
-}
-.text-gradient-holo {
-  background: linear-gradient(180deg, #ffffff 0%, #ffe3f6 30%, #c8f0ff 62%, #ffe79a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.text-gradient-epic {
-  background: linear-gradient(180deg, #ffffff 0%, #f1c8ff 50%, #c77dff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.text-gradient-silver {
-  background: linear-gradient(180deg, #ffffff 0%, #d9e1ee 55%, #8f9bb0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

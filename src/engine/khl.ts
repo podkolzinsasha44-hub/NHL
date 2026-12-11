@@ -244,7 +244,7 @@ function startKhlPlayoffs(L: League, day: string) {
   const u = L.user;
   if (isKhlGM(L)) {
     if (series.some((s) => s.hi === u || s.lo === u)) pushMsg(L, { from: `${L.owner.name}, владелец`, kind: 'owner', title: 'Мы в плей-офф', body: 'Отличная работа. Теперь начинается борьба за Кубок Гагарина.' });
-    else social(L, `${L.teams[u].short} не попадают в плей-офф КХЛ. Болельщики требуют ответов`, { kind: 'fan', team: u });
+    else social(L, `${L.teams[u].short} не вышли в плей-офф КХЛ.`, { kind: 'fan', team: u });
     L.stops.push('playoffs');
   }
 }
@@ -321,7 +321,7 @@ function khlSeasonEnd(L: League, champ: string, finalist: string, score: string)
   ct.cups++;
   K.champion = champ;
   K.phase = 'offseason';
-  pushNews(L, { kind: 'league', title: `🏆 ${ct.name} — обладатели Кубка Гагарина ${L.season + 1}!`, body: `В финале обыграны ${L.teams[finalist].name} (${score}).`, team: champ, important: true });
+  pushNews(L, { kind: 'league', title: `${ct.name} — обладатели Кубка Гагарина ${L.season + 1}!`, body: `В финале обыграны ${L.teams[finalist].name} (${score}).`, team: champ, important: true });
   // Playoff MVP among the finalists; top scorer of the regular season.
   const pk = statKey(L.season, true, 'KHL'), rk = statKey(L.season, false, 'KHL');
   let mvp: Player | null = null, mv = -1, top: Player | null = null, tv = -1;
@@ -377,7 +377,7 @@ function reviewKhlGM(L: League) {
   if (result === 5) {
     L.gm.cups++;
     L.stops.push('champion');
-    social(L, `ЧЕМПИОНЫ! ${ut.name} выигрывают Кубок Гагарина! ${ut.city} празднует 🏆🎉`, { kind: 'fan', team: L.user });
+    social(L, `${ut.name} — обладатель Кубка Гагарина.`, { kind: 'fan', team: L.user });
   }
   pushMsg(L, {
     from: `${L.owner.name}, владелец`, kind: 'owner',
