@@ -27,7 +27,7 @@ export function checkMilestones(L: League, box: MatchBox) {
 
 function milestone(L: League, p: Player, title: string) {
   pushNews(L, { kind: 'milestone', title, players: [p.id], team: p.team ?? undefined, important: p.team === L.user });
-  if (p.team === L.user) social(L, `${title}`, { kind: 'fan', team: L.user, players: [p.id] });
+  if (p.team === L.user) social(L, `${title} Арена аплодирует стоя 👏`, { kind: 'fan', team: L.user, players: [p.id] });
 }
 
 /** Morale reacts to ice time, team results and contract situation. */

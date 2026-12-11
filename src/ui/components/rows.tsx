@@ -21,7 +21,7 @@ export function PlayerRow({
           <span className="font-semibold text-[15.5px] truncate">{p.fn[0]}. {p.ln}</span>
           {p.inj && <span className="text-[11px] px-1.5 rounded bg-bad/20 text-bad shrink-0">ТР</span>}
           {p.susp ? <span className="text-[11px] px-1.5 rounded bg-warn/20 text-warn shrink-0">ДСК</span> : null}
-          {p.wantsTrade && <span className="text-[11px] text-warn shrink-0" title="Запросил обмен">Обмен</span>}
+          {p.wantsTrade && <span className="text-[11px] shrink-0">😤</span>}
         </div>
         <div className="text-[12.5px] text-muted truncate">
           {sub ?? (

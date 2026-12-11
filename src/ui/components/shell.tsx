@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useNav, type Tab } from '../../store/nav';
 import { useLayer } from '../../store/layer';
 import { useGame } from '../../store/game';
@@ -42,6 +42,7 @@ export function Screen({
   const pop = useNav((s) => s.pop);
   const { depth } = useLayer();
   const showBack = back ?? depth > 0;
+  const [scrolled, setScrolled] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   // A hidden screen is display:none, which drops its scroll offset; put it back when shown again
   // (an <Activity> re-runs layout effects on every reveal).
@@ -65,8 +66,8 @@ export function Screen({
         if (t.clientX - s.x > 70 && Math.abs(t.clientY - s.y) < 60) (onBack ?? pop)();
       }}
     >
-      <header className="screen-header pt-safe z-20 shrink-0">
-        <div className={cx('flex items-center gap-2 px-3 max-w-[1100px] mx-auto', (showBack || !large || Boolean(right)) && 'h-12')}>
+      <header className={cx('pt-safe z-20 shrink-0 transition-colors duration-300', scrolled ? 'glass-strong border-x-0 border-t-0' : 'border-b border-transparent')}>
+        <div className="flex items-center gap-2 h-12 px-2">
           {showBack ? (
             <button onClick={onBack ?? pop} className="press w-11 h-11 -ml-0.5 flex items-center justify-center rounded-full text-ink" aria-label="Назад">
               <Icon name="back" />
@@ -80,20 +81,21 @@ export function Screen({
           </div>
           <div className="flex items-center gap-1 pr-1">{right}</div>
         </div>
-        {headerExtra && <div className="max-w-[1100px] mx-auto">{headerExtra}</div>}
+        {headerExtra}
       </header>
       <main
         ref={main}
-        className={cx('scroll flex-1 w-full max-w-[1100px] mx-auto', !noPad && 'px-4', className)}
+        className={cx('scroll flex-1', !noPad && 'px-4', className)}
         onScroll={(e) => {
           const el = e.currentTarget;
           if (!el.clientHeight) return; // hidden: keep the remembered offset
           offset.current = el.scrollTop;
+          setScrolled(el.scrollTop > 6);
         }}
       >
         {large && (
-            <div className="pt-3 pb-3">
-              <h1 className="font-display text-[30px] leading-none tracking-tight">{title}</h1>
+          <div className="pt-1 pb-3">
+            <div className="font-display uppercase text-[30px] leading-none tracking-wide">{title}</div>
             {subtitle && <div className="text-muted text-[14px] mt-1.5">{subtitle}</div>}
           </div>
         )}
@@ -125,8 +127,8 @@ export function TabBar({ badges }: { badges: Partial<Record<Tab, number>> }) {
         {TABS.map((t) => {
           const active = t.id === tab;
           return (
-            <button key={t.id} onClick={() => setTab(t.id)} className="tabbar-button press relative flex-1 flex flex-col items-center justify-center gap-0.5" aria-label={(pro && PRO_LABELS[t.id]) || t.label} aria-current={active ? 'page' : undefined}>
-              {active && <span className="absolute top-0 w-9 h-0.5 accent-bg" />}
+            <button key={t.id} onClick={() => setTab(t.id)} className="tabbar-button press relative flex-1 flex flex-col items-center justify-center gap-0.5" aria-label={(pro && PRO_LABELS[t.id]) || t.label}>
+              {active && <motion.div layoutId="tab-glow" className="absolute top-0 w-10 h-[3px] rounded-b-full accent-bg" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
               <Icon name={t.icon} size={24} className={active ? 'accent-text' : 'text-muted'} />
               <span className={cx('text-[10.5px] font-medium', active ? 'text-ink' : 'text-muted')}>{(pro && PRO_LABELS[t.id]) || t.label}</span>
               {!!badges[t.id] && (
@@ -147,7 +149,7 @@ export function Sheet({ open, onClose, title, children, full }: { open: boolean;
         <div className="fixed inset-0 z-[60]">
           <motion.div className="absolute inset-0 bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
-            className={cx('absolute inset-x-0 bottom-0 glass-strong rounded-t-2xl flex flex-col border-b-0 max-w-[620px] mx-auto', full ? 'h-[92dvh]' : 'max-h-[88dvh]')}
+            className={cx('absolute inset-x-0 bottom-0 glass-strong rounded-t-[28px] flex flex-col border-b-0 max-w-[620px] mx-auto', full ? 'h-[92dvh]' : 'max-h-[88dvh]')}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -181,9 +183,9 @@ export function Toasts() {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.97 }}
-            role="status"
-            className={cx('glass-strong rounded-2xl px-4 py-3 text-[14.5px] max-w-[440px] w-full', t.kind === 'good' && '!border-good/50', t.kind === 'bad' && '!border-bad/60')}
+            className={cx('glass-strong rounded-2xl px-4 py-3 text-[14.5px] max-w-[440px] w-full shadow-xl', t.kind === 'good' && 'border-good/40', t.kind === 'bad' && 'border-bad/40')}
           >
+            {t.kind === 'good' ? '✅ ' : t.kind === 'bad' ? '⚠️ ' : ''}
             {t.text}
           </motion.div>
         ))}

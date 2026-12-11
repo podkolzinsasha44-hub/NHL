@@ -189,7 +189,7 @@ function AssetBox({ L, title, team, a, setA, onAdd, retentionLabel }: { L: Leagu
         })}
         {a.picks.map((id) => (
           <div key={id} className="flex items-center gap-3 px-4 min-h-[52px]">
-
+            <div className="w-[46px] h-[46px] rounded-full bg-white/8 flex items-center justify-center text-xl">🎟️</div>
             <div className="flex-1"><div className="font-medium text-[15px]">{pickLabel(L, id)}</div><div className="text-[12px] text-muted">прогноз: ~{projectedSlot(L, L.picks.find((p) => p.id === id)!)}-й номер</div></div>
             <button onClick={() => setA({ ...a, picks: a.picks.filter((x) => x !== id) })} className="press w-8 h-8 rounded-full bg-white/10 flex items-center justify-center" aria-label="Убрать"><Icon name="close" size={14} /></button>
           </div>
@@ -229,7 +229,7 @@ function AssetPicker({ L, open, team, a, setA, onClose }: { L: League; open: boo
           const on = a.picks.includes(p.id);
           return (
             <button key={p.id} onClick={() => toggleK(p.id)} className={cx('press flex items-center gap-3 px-3 py-3 rounded-2xl text-left', on && 'bg-[color-mix(in_oklab,var(--accent)_18%,transparent)]')}>
-
+              <div className="text-xl">🎟️</div>
               <div className="flex-1"><div className="text-[15px]">{pickLabel(L, p.id)}</div><div className="text-[12px] text-muted">прогноз ~{projectedSlot(L, p)}-й</div></div>
               <div className={cx('w-6 h-6 rounded-full border flex items-center justify-center', on ? 'accent-bg border-transparent' : 'border-white/25')}>{on && <Icon name="check" size={14} />}</div>
             </button>

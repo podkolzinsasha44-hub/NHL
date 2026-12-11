@@ -356,7 +356,7 @@ export function executeTrade(L: League, a: string, b: string, aGives: TradeAsset
     L.teams[other].rel = clamp(L.teams[other].rel + (userGrade.startsWith('A') ? -6 : userGrade === 'B' || userGrade === 'B+' ? 2 : 4), 0, 100);
     const top = [...aGives.players, ...bGives.players].map((id) => L.players[id]).sort((x, y) => y.ovr - x.ovr)[0];
     if (next() < 0.4) pressConference(L, 'trade');
-    social(L, `Оценка сделки: ${L.teams[L.user].short} — ${userGrade}.`, { kind: 'analyst', team: L.user, players: top ? [top.id] : [] });
+    social(L, `Оценка сделки: ${L.teams[L.user].short} — ${userGrade}. ${userGrade.startsWith('A') ? 'Грабёж средь бела дня!' : userGrade.startsWith('B') ? 'Разумный обмен.' : 'Фанаты в недоумении.'}`, { kind: 'analyst', team: L.user, players: top ? [top.id] : [] });
   }
   return rec;
 }

@@ -9,46 +9,47 @@ export interface Achievement {
   id: string;
   title: string;
   desc: string;
+  icon: string;
   /** Career type the achievement belongs to (default: GM careers). */
   mode?: 'gm' | 'player' | 'all';
 }
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: 'first_trade', title: 'Первая сделка', desc: 'Совершите первый обмен' },
-  { id: 'first_sign', title: 'Подпись поставлена', desc: 'Подпишите первый контракт' },
-  { id: 'playoffs', title: 'Весенний хоккей', desc: 'Выведите команду в плей-офф' },
-  { id: 'series', title: 'Дальше — больше', desc: 'Выиграйте серию плей-офф' },
-  { id: 'final', title: 'В шаге от вершины', desc: 'Дойдите до финала Кубка Стэнли' },
-  { id: 'cup', title: 'Кубок Стэнли', desc: 'Выиграйте Кубок Стэнли' },
-  { id: 'underdog', title: 'Золушка', desc: 'Выиграйте Кубок с командой из нижней половины лиги по силе на старте сезона' },
-  { id: 'dynasty', title: 'Династия', desc: 'Выиграйте 3 Кубка Стэнли' },
-  { id: 'presidents', title: 'Президентский кубок', desc: 'Наберите больше всех очков в регулярке' },
-  { id: 'hundred', title: '100 очков', desc: 'Наберите 100+ очков за сезон' },
-  { id: 'lottery', title: 'Счастливый шар', desc: 'Выиграйте лотерею драфта' },
-  { id: 'steal', title: 'Грабёж', desc: 'Получите оценку A+ за обмен' },
-  { id: 'gm_year', title: 'GM года', desc: 'Станьте GM года' },
-  { id: 'big_fish', title: 'Крупная рыба', desc: 'Подпишите свободного агента на $8M+ в год' },
-  { id: 'ironman', title: 'Железный человек', desc: 'Выиграйте Кубок в режиме «Железный человек»' },
-  { id: 'no_trades', title: 'Своими силами', desc: 'Выиграйте Кубок, не совершив ни одного обмена за сезон' },
-  { id: 'veteran', title: 'Старожил', desc: 'Проработайте GM 10 сезонов' },
-  { id: 'scoring', title: 'Лучший бомбардир', desc: 'Ваш игрок выигрывает Арт Росс Трофи' },
-  { id: 'vezina', title: 'Стена', desc: 'Ваш вратарь выигрывает Везину' },
-  { id: 'calder', title: 'Новичок года', desc: 'Ваш новичок выигрывает Колдер Трофи' },
-  { id: 'draft_star', title: 'Глаз-алмаз', desc: 'Задрафтованный вами игрок достигает рейтинга 85' },
-  { id: 'gagarin', title: 'Кубок Гагарина', desc: 'Выиграйте Кубок Гагарина как GM клуба КХЛ' },
-  { id: 'two_leagues', title: 'Две лиги', desc: 'Поработайте генеральным менеджером и в НХЛ, и в КХЛ' },
-  { id: 'intl_gold', title: 'Золото сборной', desc: 'Выиграйте чемпионат мира или Олимпиаду как тренер сборной', mode: 'all' },
+  { id: 'first_trade', title: 'Первая сделка', desc: 'Совершите первый обмен', icon: '🤝' },
+  { id: 'first_sign', title: 'Подпись поставлена', desc: 'Подпишите первый контракт', icon: '✍️' },
+  { id: 'playoffs', title: 'Весенний хоккей', desc: 'Выведите команду в плей-офф', icon: '🌸' },
+  { id: 'series', title: 'Дальше — больше', desc: 'Выиграйте серию плей-офф', icon: '⚔️' },
+  { id: 'final', title: 'В шаге от вершины', desc: 'Дойдите до финала Кубка Стэнли', icon: '🥈' },
+  { id: 'cup', title: 'Кубок Стэнли', desc: 'Выиграйте Кубок Стэнли', icon: '🏆' },
+  { id: 'underdog', title: 'Золушка', desc: 'Выиграйте Кубок с командой из нижней половины лиги по силе на старте сезона', icon: '👠' },
+  { id: 'dynasty', title: 'Династия', desc: 'Выиграйте 3 Кубка Стэнли', icon: '👑' },
+  { id: 'presidents', title: 'Президентский кубок', desc: 'Наберите больше всех очков в регулярке', icon: '🥇' },
+  { id: 'hundred', title: '100 очков', desc: 'Наберите 100+ очков за сезон', icon: '💯' },
+  { id: 'lottery', title: 'Счастливый шар', desc: 'Выиграйте лотерею драфта', icon: '🎱' },
+  { id: 'steal', title: 'Грабёж', desc: 'Получите оценку A+ за обмен', icon: '🦹' },
+  { id: 'gm_year', title: 'GM года', desc: 'Станьте GM года', icon: '🎖️' },
+  { id: 'big_fish', title: 'Крупная рыба', desc: 'Подпишите свободного агента на $8M+ в год', icon: '🐟' },
+  { id: 'ironman', title: 'Железный человек', desc: 'Выиграйте Кубок в режиме «Железный человек»', icon: '🛡️' },
+  { id: 'no_trades', title: 'Своими силами', desc: 'Выиграйте Кубок, не совершив ни одного обмена за сезон', icon: '🧱' },
+  { id: 'veteran', title: 'Старожил', desc: 'Проработайте GM 10 сезонов', icon: '🕰️' },
+  { id: 'scoring', title: 'Лучший бомбардир', desc: 'Ваш игрок выигрывает Арт Росс Трофи', icon: '🎯' },
+  { id: 'vezina', title: 'Стена', desc: 'Ваш вратарь выигрывает Везину', icon: '🧤' },
+  { id: 'calder', title: 'Новичок года', desc: 'Ваш новичок выигрывает Колдер Трофи', icon: '🌟' },
+  { id: 'draft_star', title: 'Глаз-алмаз', desc: 'Задрафтованный вами игрок достигает рейтинга 85', icon: '💎' },
+  { id: 'gagarin', title: 'Кубок Гагарина', desc: 'Выиграйте Кубок Гагарина как GM клуба КХЛ', icon: '🏆' },
+  { id: 'two_leagues', title: 'Две лиги', desc: 'Поработайте генеральным менеджером и в НХЛ, и в КХЛ', icon: '🌍' },
+  { id: 'intl_gold', title: 'Золото сборной', desc: 'Выиграйте чемпионат мира или Олимпиаду как тренер сборной', icon: '🥇', mode: 'all' },
   // Player career
-  { id: 'pro_debut', title: 'Первый матч', desc: 'Сыграйте первый матч на профессиональном уровне', mode: 'player' },
-  { id: 'pro_goal', title: 'Первая шайба', desc: 'Забейте первый гол в карьере', mode: 'player' },
-  { id: 'pro_drafted', title: 'Выбор на драфте', desc: 'Вас выбирают на драфте НХЛ', mode: 'player' },
-  { id: 'pro_nhl', title: 'Мечта сбылась', desc: 'Сыграйте матч в НХЛ', mode: 'player' },
-  { id: 'pro_100', title: 'Сотня', desc: 'Наберите 100 очков за карьеру (НХЛ + КХЛ)', mode: 'player' },
-  { id: 'pro_national', title: 'За сборную', desc: 'Сыграйте за национальную сборную', mode: 'player' },
-  { id: 'pro_gold', title: 'Чемпион мира', desc: 'Выиграйте золото чемпионата мира или Олимпиады', mode: 'player' },
-  { id: 'pro_gagarin', title: 'Кубок Гагарина', desc: 'Выиграйте Кубок Гагарина как игрок', mode: 'player' },
-  { id: 'pro_cup', title: 'Имя на Кубке', desc: 'Выиграйте Кубок Стэнли как игрок', mode: 'player' },
-  { id: 'pro_award', title: 'Индивидуальный приз', desc: 'Получите индивидуальную награду лиги', mode: 'player' },
+  { id: 'pro_debut', title: 'Первый матч', desc: 'Сыграйте первый матч на профессиональном уровне', icon: '🏒', mode: 'player' },
+  { id: 'pro_goal', title: 'Первая шайба', desc: 'Забейте первый гол в карьере', icon: '🚨', mode: 'player' },
+  { id: 'pro_drafted', title: 'Выбор на драфте', desc: 'Вас выбирают на драфте НХЛ', icon: '🎯', mode: 'player' },
+  { id: 'pro_nhl', title: 'Мечта сбылась', desc: 'Сыграйте матч в НХЛ', icon: '🌟', mode: 'player' },
+  { id: 'pro_100', title: 'Сотня', desc: 'Наберите 100 очков за карьеру (НХЛ + КХЛ)', icon: '💯', mode: 'player' },
+  { id: 'pro_national', title: 'За сборную', desc: 'Сыграйте за национальную сборную', icon: '🎽', mode: 'player' },
+  { id: 'pro_gold', title: 'Чемпион мира', desc: 'Выиграйте золото чемпионата мира или Олимпиады', icon: '🥇', mode: 'player' },
+  { id: 'pro_gagarin', title: 'Кубок Гагарина', desc: 'Выиграйте Кубок Гагарина как игрок', icon: '🏆', mode: 'player' },
+  { id: 'pro_cup', title: 'Имя на Кубке', desc: 'Выиграйте Кубок Стэнли как игрок', icon: '🏆', mode: 'player' },
+  { id: 'pro_award', title: 'Индивидуальный приз', desc: 'Получите индивидуальную награду лиги', icon: '🎖️', mode: 'player' },
 ];
 
 /** Achievements shown for the current career type. */
@@ -62,8 +63,8 @@ export function unlock(L: League, id: string) {
   const a = ACHIEVEMENTS.find((x) => x.id === id);
   if (!a) return;
   L.achievements[id] = L.date;
-  pushNews(L, { kind: 'achievement', title: `Достижение: ${a.title}`, body: a.desc, important: true });
-  pushMsg(L, { from: 'Достижения', kind: 'staff', title: `${a.title}`, body: a.desc });
+  pushNews(L, { kind: 'achievement', title: `Достижение: ${a.icon} ${a.title}`, body: a.desc, important: true });
+  pushMsg(L, { from: 'Достижения', kind: 'staff', title: `${a.icon} ${a.title}`, body: a.desc });
 }
 
 export function checkAchievements(L: League) {

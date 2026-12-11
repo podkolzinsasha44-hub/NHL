@@ -144,7 +144,7 @@ export function runLottery(L: League) {
   L.draft = { year, order: [], pool: [], current: 0, lottery: results, done: false, lotteryOrder: order };
   const first = order[0];
   pushNews(L, { kind: 'draft', title: `Лотерея драфта: первый выбор у ${L.teams[first].name}`, body: results.map((r, i) => `${i + 1}-й розыгрыш: ${L.teams[r.team].short} (с ${r.from}-го места → ${r.to}-й выбор)`).join('\n'), important: true });
-  if (order.slice(0, 2).includes(L.user)) social(L, `${L.teams[L.user].short} получают один из двух первых номеров на драфте.`, { kind: 'fan', team: L.user });
+  if (order.slice(0, 2).includes(L.user)) social(L, `${L.teams[L.user].short} выигрывают лотерею! Фанаты уже покупают свитера будущей звезды`, { kind: 'fan', team: L.user });
   return results;
 }
 

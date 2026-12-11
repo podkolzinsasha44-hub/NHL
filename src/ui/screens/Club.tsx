@@ -179,7 +179,7 @@ export function TeamScreen({ params }: { params: Record<string, unknown> }) {
       <div className="flex items-center gap-4 py-2">
         <TeamLogo id={t.id} size={72} />
         <div className="flex-1">
-          <div className="flex gap-2 flex-wrap"><Pill>{LG_RU[lg]}</Pill><Pill>{stratRu[t.strategy]}</Pill><Pill>Сила {teamPower(L, t).toFixed(1)}</Pill>{t.cups > 0 && <Pill color="#e8c26a">Кубки: {t.cups}</Pill>}</div>
+          <div className="flex gap-2 flex-wrap"><Pill>{LG_RU[lg]}</Pill><Pill>{stratRu[t.strategy]}</Pill><Pill>Сила {teamPower(L, t).toFixed(1)}</Pill>{t.cups > 0 && <Pill color="#e8c26a">🏆 ×{t.cups}</Pill>}</div>
           <div className="text-[13px] text-muted mt-2">{t.city ? `${t.city} · ` : ''}под потолком: {moneyOf(L, t.id, capSpace(L, t.id))} · тренер {t.coach.name}</div>
           {isGM(L) && t.id !== L.user && lg === userLg(L) && <div className="mt-1.5"><div className="text-[11px] text-muted">Отношения с вами</div><Meter value={t.rel} className="w-40" /></div>}
         </div>

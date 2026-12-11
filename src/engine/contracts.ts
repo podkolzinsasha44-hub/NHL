@@ -370,7 +370,7 @@ export function signContract(L: League, p: Player, team: string, o: OfferTerms, 
       team, players: [p.id],
       important: team === L.user,
     });
-    if (o.aav >= 9_000_000 && lg === 'NHL') social(L, `${p.ln} получает $${(o.aav / 1e6).toFixed(1)}M в год. ${next() < 0.5 ? 'Сумма выше ожиданий.' : 'Сумма соответствует роли игрока.'}`, { kind: 'analyst', team, players: [p.id] });
+    if (o.aav >= 9_000_000 && lg === 'NHL') social(L, `${p.ln} получает $${(o.aav / 1e6).toFixed(1)}M в год. ${next() < 0.5 ? 'Переплата?' : 'Заслуженно!'}`, { kind: 'analyst', team, players: [p.id] });
   }
   delete L.negotiations[p.id];
 }

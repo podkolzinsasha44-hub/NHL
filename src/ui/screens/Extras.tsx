@@ -103,7 +103,7 @@ function KhlHistory() {
   const H = L.khl?.history ?? [];
   return (
     <div className="mt-3">
-      {!H.length && <Empty title="Сыгранных сезонов нет" text="Обладатели Кубка Гагарина появятся здесь. Действующий чемпион — «Локомотив» (2026)." />}
+      {!H.length && <Empty icon="📜" title="История пишется" text="Обладатели Кубка Гагарина появятся здесь. Действующий чемпион — «Локомотив» (2026)." />}
       <div className="flex flex-col gap-2">
         {H.map((h) => (
           <Card key={h.season}>
@@ -111,7 +111,7 @@ function KhlHistory() {
               <TeamLogo id={h.champion} size={46} />
               <div className="flex-1">
                 <div className="text-[12px] text-muted">{seasonLabel(h.season)}</div>
-                <div className="font-display uppercase text-[18px]">{L.teams[h.champion]?.name}</div>
+                <div className="font-display uppercase text-[18px]">🏆 {L.teams[h.champion]?.name}</div>
                 <div className="text-[12.5px] text-muted">финал с {L.teams[h.finalist]?.short} · регулярка: {L.teams[h.regular]?.short}</div>
               </div>
             </div>
@@ -138,7 +138,7 @@ function KhlHistory() {
 function IntlHistory() {
   const L = useL();
   const H = L.intl?.history ?? [];
-  if (!H.length) return <div className="mt-3"><Empty title="Турниров ещё не было" text="Первый — чемпионат мира 2027 в Германии (14–30 мая)." /></div>;
+  if (!H.length) return <div className="mt-3"><Empty icon="🌍" title="Турниров ещё не было" text="Первый — чемпионат мира 2027 в Германии (14–30 мая)." /></div>;
   return (
     <div className="flex flex-col gap-2 mt-3">
       {H.map((h) => (
@@ -158,7 +158,7 @@ function NhlHistory() {
   const nav = useNav();
   return (
     <div className="mt-3">
-      {!L.history.length && <Empty title="Сыгранных сезонов нет" text="Здесь появятся чемпионы и награды каждого сыгранного сезона." />}
+      {!L.history.length && <Empty icon="📜" title="История пишется" text="Здесь появятся чемпионы и награды каждого сыгранного сезона." />}
       <div className="flex flex-col gap-2">
         {L.history.map((h) => (
           <Card key={h.season}>
@@ -166,7 +166,7 @@ function NhlHistory() {
               <TeamLogo id={h.champion} size={46} />
               <div className="flex-1">
                 <div className="text-[12px] text-muted">{seasonLabel(h.season)}</div>
-                <div className="font-display uppercase text-[18px]">{L.teams[h.champion]?.name}</div>
+                <div className="font-display uppercase text-[18px]">🏆 {L.teams[h.champion]?.name}</div>
                 <div className="text-[12.5px] text-muted">финал с {L.teams[h.finalist]?.short} · Президентский кубок: {L.teams[h.presidents]?.short}</div>
               </div>
             </div>
@@ -201,23 +201,18 @@ function NhlHistory() {
 
 export function AchievementsScreen() {
   const L = useL();
-  const achievements = achievementsFor(L);
   return (
-    <Screen title="Достижения" subtitle={`${achievements.filter((a) => L.achievements[a.id]).length} из ${achievements.length}`}>
-      <div className="divide-y divide-divider">
-        {achievements.map((a) => {
+    <Screen title="Достижения" subtitle={`${achievementsFor(L).filter((a) => L.achievements[a.id]).length} из ${achievementsFor(L).length}`}>
+      <div className="grid grid-cols-2 gap-2">
+        {achievementsFor(L).map((a, i) => {
           const got = L.achievements[a.id];
           return (
-            <div key={a.id} className="flex items-start gap-3 py-3">
-              <span className={cx('flex w-6 h-6 shrink-0 items-center justify-center rounded-xl border border-divider', got && 'text-gold border-gold/50')} aria-label={got ? 'Получено' : 'Не получено'}>
-                {got && <Icon name="check" size={14} />}
-              </span>
-              <div>
-                <div className="font-semibold text-[14.5px]">{a.title}</div>
-                <div className="text-[12px] text-muted mt-0.5">{a.desc}</div>
-                {got && <div className="text-[11px] text-gold mt-1">{dateLong(got)}</div>}
-              </div>
-            </div>
+            <motion.div key={a.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.02 }} className={cx('glass rounded-3xl p-3.5', !got && 'opacity-45 grayscale')}>
+              <div className="text-[30px]">{a.icon}</div>
+              <div className="font-semibold text-[14.5px] mt-1.5">{a.title}</div>
+              <div className="text-[12px] text-muted mt-0.5">{a.desc}</div>
+              {got && <div className="text-[11px] text-gold mt-1.5">{dateLong(got)}</div>}
+            </motion.div>
           );
         })}
       </div>
@@ -354,7 +349,7 @@ export function WatchScreen() {
   const list = L.watch.map((id) => L.players[id]).filter(Boolean) as Player[];
   return (
     <Screen title="Избранное" subtitle="Игроки, за которыми вы следите">
-      {list.length ? <div className="glass rounded-3xl py-1">{list.map((p) => <PlayerRow key={p.id} p={p} L={L} showTeam />)}</div> : <Empty title="Избранных игроков нет" text="Нажмите звёздочку в профиле игрока, чтобы следить за ним." />}
+      {list.length ? <div className="glass rounded-3xl py-1">{list.map((p) => <PlayerRow key={p.id} p={p} L={L} showTeam />)}</div> : <Empty icon="⭐" title="Пусто" text="Нажмите звёздочку в профиле игрока, чтобы следить за ним." />}
     </Screen>
   );
 }
@@ -438,24 +433,28 @@ export function CelebrationModal({ params }: { params: Record<string, unknown> }
   const khl = params.lg === 'KHL';
   const t = L.teams[userTeam(L) ?? L.user];
   useEffect(() => { if (L.settings.sound) { horn(); setTimeout(chime, 1200); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const confetti = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ x: Math.random() * 100, d: 2.5 + Math.random() * 3, delay: Math.random() * 2, c: [t.accent, '#e8c26a', '#ffffff', t.secondary][i % 4], r: Math.random() * 360 })), [t]);
   const po = khl ? L.khl?.playoffs : L.playoffs;
   const mvpId = khl ? L.khl?.history[0]?.mvp : po?.conn;
   const conn = mvpId ? L.players[mvpId] : null;
   return (
-    <div className="absolute inset-0 flex flex-col pt-safe pb-safe bg-bg">
-      <div className="scroll flex-1 flex flex-col items-center text-center px-6 py-5">
-        <div className="my-auto">
-          <div className="flex justify-center"><CupMark size={132} /></div>
-          <div className="text-[14px] text-gold mt-4">{khl ? 'Кубок Гагарина' : 'Кубок Стэнли'} · {L.season + 1}</div>
-          <h1 className="font-display text-[44px] leading-none mt-2">Чемпионы</h1>
+    <div className="absolute inset-0 overflow-hidden flex flex-col items-center justify-center text-center px-6" style={{ background: `radial-gradient(120% 70% at 50% 30%, ${t.primary}, #05070d 70%)` }}>
+      {confetti.map((c, i) => (
+        <motion.div key={i} className="absolute top-0 w-2 h-3.5 rounded-sm" style={{ left: `${c.x}%`, background: c.c }} initial={{ y: -40, rotate: c.r }} animate={{ y: '110vh', rotate: c.r + 720 }} transition={{ duration: c.d, delay: c.delay, repeat: Infinity, ease: 'linear' }} />
+      ))}
+      <motion.div initial={{ y: 80, scale: 0.6, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 90, damping: 12, delay: 0.2 }}>
+        <motion.div animate={{ y: [0, -12, 0] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}><CupMark size={170} /></motion.div>
+      </motion.div>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
+        <div className="text-[13px] uppercase tracking-[0.3em] text-gold mt-6">{khl ? 'Кубок Гагарина' : 'Кубок Стэнли'} {L.season + 1}</div>
+        <div className="font-display uppercase text-[40px] leading-none mt-2 text-gradient-gold">Чемпионы!</div>
         <div className="flex items-center justify-center gap-3 mt-4"><TeamLogo id={t.id} size={48} /><div className="font-display uppercase text-[22px]">{t.name}</div></div>
         {conn && <div className="text-[14px] text-white/75 mt-4">{khl ? 'MVP плей-офф' : 'Конн Смайт Трофи'}: {conn.fn} {conn.ln}</div>}
         <div className="text-[13px] text-white/60 mt-1">{isGM(L) ? `${L.gm.name} — ${L.gm.cups}-й кубок в карьере` : `${L.gm.name} — чемпион!`}</div>
-        </div>
-      </div>
-      <div className="w-full max-w-[500px] mx-auto px-6">
+      </motion.div>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }} className="absolute bottom-0 inset-x-0 px-6 pb-safe">
         <Button variant="gold" size="lg" full className="mb-4" onClick={() => { close(); if (isGM(L) && !khl) useNav.getState().openModal('wrapped'); }}>{isGM(L) && !khl ? 'Итоги сезона' : 'Продолжить'}</Button>
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -478,9 +477,9 @@ export function WrappedModal() {
     { bg: t.primary, title: `Сезон ${seasonLabel(season)}`, big: h ? `${h.userRecord.w}–${h.userRecord.l}–${h.userRecord.otl}` : '—', sub: h ? `${h.userRecord.pts} очков · ${h.userRecord.place}-е место в лиге` : '' },
     { bg: '#1b2a44', title: 'Итог', big: lgOf(t) === 'KHL' ? ['Мимо плей-офф', '1-й раунд', '2-й раунд', 'Полуфинал', 'Финал', 'КУБОК ГАГАРИНА'][khlPlayoffResult(L, L.user)] : ['Мимо плей-офф', '1-й раунд', '2-й раунд', 'Финал конференции', 'Финал Кубка', 'КУБОК СТЭНЛИ'][h?.userRecord.playoffRound ?? 0], sub: h ? `Чемпион НХЛ: ${L.teams[h.champion]?.name}` : '' },
     ...(top ? [{ bg: '#2b1a3a', title: 'Лучший бомбардир', big: `${top.fn} ${top.ln}`, sub: `${(top.stats[key] as SkaterLine).g} + ${(top.stats[key] as SkaterLine).a} = ${(top.stats[key] as SkaterLine).pts} очков`, p: top }] : []),
-    ...(rookie && rookie !== top ? [{ bg: '#123a2e', title: 'Лучший игрок до 23 лет', big: `${rookie.fn} ${rookie.ln}`, sub: `${(rookie.stats[key] as SkaterLine).pts} очков в ${ageOn(rookie.bd, L.date)} лет`, p: rookie }] : []),
+    ...(rookie && rookie !== top ? [{ bg: '#123a2e', title: 'Открытие сезона', big: `${rookie.fn} ${rookie.ln}`, sub: `${(rookie.stats[key] as SkaterLine).pts} очков в ${ageOn(rookie.bd, L.date)} лет`, p: rookie }] : []),
     { bg: '#3a2a12', title: 'Работа GM', big: `${trades.length} обм. · ${L.seasonLog.signings} контр.`, sub: best ? `Лучшая сделка: ${(best.a === L.user ? best.aGets : best.bGets).names.join(', ')} (${best.a === L.user ? best.grades?.a : best.grades?.b})` : `Вложено в контракты: ${money(L.seasonLog.spent)}` },
-    { bg: '#0f2a44', title: 'Владелец', big: `${L.owner.trust}/100`, sub: L.owner.trust >= 60 ? 'Владелец доволен' : L.owner.trust >= 30 ? 'Владелец недоволен' : 'Риск увольнения' },
+    { bg: '#0f2a44', title: 'Владелец', big: `${L.owner.trust}/100`, sub: L.owner.trust >= 60 ? 'Доверие крепкое' : L.owner.trust >= 30 ? 'Терпение не безгранично' : 'Вы на грани увольнения' },
   ];
   useEffect(() => {
     timer.current = setTimeout(() => setI((x) => Math.min(slides.length - 1, x + 1)), 4200);
@@ -488,9 +487,9 @@ export function WrappedModal() {
   }, [i, slides.length]);
   const s = slides[i];
   return (
-    <div className="absolute inset-0 flex flex-col pt-safe pb-safe" style={{ backgroundColor: `color-mix(in oklab, ${s.bg} 28%, var(--color-bg))` }}>
+    <div className="absolute inset-0 flex flex-col pt-safe pb-safe" style={{ background: `radial-gradient(120% 80% at 30% 0%, ${s.bg}, #05070d 75%)`, transition: 'background 0.6s' }}>
       <div className="flex gap-1 px-3 pt-2">{slides.map((_, k) => <div key={k} className="flex-1 h-1 rounded-full bg-white/20 overflow-hidden"><motion.div className="h-full bg-white" initial={{ width: 0 }} animate={{ width: k < i ? '100%' : k === i ? '100%' : 0 }} transition={{ duration: k === i ? 4.2 : 0, ease: 'linear' }} /></div>)}</div>
-      <div className="flex justify-end px-2"><button onClick={close} className="press w-11 h-11 flex items-center justify-center" aria-label="Закрыть"><Icon name="close" /></button></div>
+      <div className="flex justify-end px-2"><button onClick={close} className="press w-11 h-11 flex items-center justify-center"><Icon name="close" /></button></div>
       <div className="flex-1 flex flex-col items-center justify-center text-center px-8" onClick={() => setI(Math.min(slides.length - 1, i + 1))}>
         <motion.div key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} className="flex flex-col items-center">
           <TeamLogo id={L.user} size={56} />

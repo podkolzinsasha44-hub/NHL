@@ -56,7 +56,6 @@ export function ProHome() {
     <Screen
       title="Карьера"
       subtitle={`${p.fn} ${p.ln} · ${dateLong(L.date)}`}
-      className="!max-w-[760px] pt-3"
       right={
         <button onClick={() => nav.push('inbox')} className="press relative w-11 h-11 flex items-center justify-center rounded-full glass" aria-label="Входящие">
           <Icon name="mail" size={21} />
@@ -65,8 +64,8 @@ export function ProHome() {
       }
     >
       {/* Hero */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-xl overflow-hidden p-px" style={{ background: 'var(--color-divider)' }}>
-        <div className="rounded-xl p-4" style={{ background: 'color-mix(in oklab, var(--team) 20%, var(--color-surface))' }}>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-[28px] overflow-hidden p-[1px]" style={{ background: 'linear-gradient(135deg, var(--accent), rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.03))' }}>
+        <div className="rounded-[27px] p-4" style={{ background: 'linear-gradient(120deg, color-mix(in oklab, var(--team) 55%, #070b14), #070b14 65%)' }}>
           <div className="flex items-center gap-4">
             <PlayerPhoto p={p} L={L} size={84} />
             <div className="flex-1 min-w-0">
@@ -84,9 +83,9 @@ export function ProHome() {
           </div>
           <div className="flex flex-wrap gap-1.5 mt-3">
             <Pill color="var(--accent)">{roleText(L, p)}</Pill>
-            {p.inj && <Pill color="#ff5a5f">{p.inj.type} · {p.inj.days} дн.</Pill>}
-            {p.form > 0.25 && <Pill color="#ffb547">Хорошая форма</Pill>}
-            {p.form < -0.25 && <Pill color="#7fd3ff">Спад формы</Pill>}
+            {p.inj && <Pill color="#ff5a5f">🩹 {p.inj.type} · {p.inj.days} дн.</Pill>}
+            {p.form > 0.25 && <Pill color="#ffb547">🔥 в форме</Pill>}
+            {p.form < -0.25 && <Pill color="#7fd3ff">🧊 спад</Pill>}
             {p.rights && <Pill color="#e8c26a">права НХЛ: {L.teams[p.rights]?.short}</Pill>}
             {P.pending && <Pill color="#3ddc97">с 1 июля: {L.teams[P.pending.team]?.short}</Pill>}
           </div>
@@ -118,6 +117,7 @@ export function ProHome() {
       <SectionTitle>Развитие и решения</SectionTitle>
       <Card>
         <div className="flex items-center gap-3">
+          <div className="text-[26px]">🏋️</div>
           <div className="flex-1 min-w-0">
             <div className="font-semibold text-[15px]">Фокус тренировок</div>
             <div className="text-[12.5px] text-muted">{p.focus ? `Сейчас: ${ATTR_RU[p.focus]}. Упор даёт +2–3 к навыку в летнем лагере.` : 'Не выбран — навыки растут равномерно.'}</div>
@@ -253,7 +253,7 @@ function DraftCard({ p }: { p: Player }) {
   if (p.dr) {
     return (
       <Card className="mt-3 flex items-center gap-3">
-
+        <div className="text-[28px]">🎯</div>
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-[15px]">Драфт НХЛ {p.dr.y}: №{p.dr.p}, {p.dr.r}-й раунд</div>
           <div className="text-[12.5px] text-muted">{p.rights ? `Права у ${L.teams[p.rights]?.name} до ${(p.rightsUntil ?? L.season) + 1} года. После контракта в КХЛ они могут предложить контракт новичка.` : `Выбран клубом ${L.teams[p.dr.t]?.name ?? p.dr.t}.`}</div>
@@ -268,7 +268,7 @@ function DraftCard({ p }: { p: Player }) {
   const rank = publicRank(L, year).findIndex((x) => x.id === p.id) + 1;
   return (
     <Card className="mt-3 flex items-center gap-3">
-
+      <div className="text-[28px]">🎯</div>
       <div className="flex-1 min-w-0">
         <div className="font-semibold text-[15px]">Драфт НХЛ {year} · 26 июня</div>
         <div className="text-[12.5px] text-muted">Рейтинг скаутов: №{rank} среди проспектов. Клуб, который вас выберет, получит права — а вы останетесь в КХЛ до конца контракта.</div>
@@ -305,7 +305,7 @@ function ProRetired() {
   return (
     <Screen title="Карьера завершена" subtitle={`${p.fn} ${p.ln}`}>
       <Card className="text-center !py-6">
-
+        <div className="text-[44px]">🏒</div>
         <div className="font-display uppercase text-[24px] mt-2">{p.fn} {p.ln}</div>
         <div className="text-[14px] text-muted mt-1">{seasonLabel(L.pro!.season0)} — {seasonLabel(p.retired ?? L.season)}</div>
       </Card>
@@ -350,7 +350,7 @@ export function ProContract() {
       )}
       {P.pending && (
         <Card className="mt-2 border-good/30">
-          <div className="text-[14px]">С 1 июля вы переходите в клуб <b>{L.teams[P.pending.team]?.name}</b> ({P.pending.years} × {money(P.pending.aav, 2, teamLg(L, P.pending.team) ?? 'NHL')}{P.pending.kind === 'ELC' ? ', контракт новичка' : ''}).</div>
+          <div className="text-[14px]">✍️ Договорённость: с 1 июля вы — игрок <b>{L.teams[P.pending.team]?.name}</b> ({P.pending.years} × {money(P.pending.aav, 2, teamLg(L, P.pending.team) ?? 'NHL')}{P.pending.kind === 'ELC' ? ', контракт новичка' : ''}).</div>
         </Card>
       )}
       {p.rights && <Card className="mt-2"><div className="text-[13.5px] text-muted">Права в НХЛ: <b className="text-ink">{L.teams[p.rights]?.name}</b> до {(p.rightsUntil ?? L.season) + 1}. Другие клубы НХЛ не могут вас подписать, клубы КХЛ — могут.</div></Card>}
@@ -416,7 +416,7 @@ export function ProTeam() {
   const nav = useNav();
   const p = proPlayer(L);
   const t = p?.team ? L.teams[p.team] : null;
-  if (!p || !t) return <Screen title="Команда"><Empty title="Вы без клуба" text="Предложения доступны во вкладке «Контракт»." /><SimDock /></Screen>;
+  if (!p || !t) return <Screen title="Команда"><Empty icon="🧳" title="Вы без клуба" text="Агент ищет варианты — загляните во вкладку «Контракт»." /><SimDock /></Screen>;
   const khl = lgOf(t) === 'KHL';
   const main = Object.values(L.players).filter((x) => x.team === t.id && x.st === 'NHL').sort((a, b) => b.ovr - a.ovr);
   const farm = Object.values(L.players).filter((x) => x.team === t.id && x.st === 'AHL').sort((a, b) => b.ovr - a.ovr);
@@ -496,7 +496,7 @@ function CareerSummary({ p }: { p: Player }) {
           <SectionTitle>Трофеи</SectionTitle>
           <div className="flex flex-wrap gap-1.5">
             {medals.map((m) => { const [k, y, c] = m.split(':'); return <Pill key={m} color={c === 'gold' ? '#e8c26a' : c === 'silver' ? '#c9d4e4' : '#c08a5a'}>{c === 'gold' ? '🥇' : c === 'silver' ? '🥈' : '🥉'} {k === 'og' ? 'ОИ' : 'ЧМ'}-{y}</Pill>; })}
-            {trophies.map((a) => <Pill key={a} color="#e8c26a">{awardName(a)}</Pill>)}
+            {trophies.map((a) => <Pill key={a} color="#e8c26a">🏆 {awardName(a)}</Pill>)}
           </div>
         </>
       )}

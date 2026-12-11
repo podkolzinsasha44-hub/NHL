@@ -22,14 +22,14 @@ export function SimOverlay() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
         >
-          <div className="glass-strong rounded-3xl p-3 pl-4 flex items-center gap-3 max-w-[560px] mx-auto ">
+          <div className="glass-strong rounded-3xl p-3 pl-4 flex items-center gap-3 max-w-[560px] mx-auto shadow-2xl">
             <Spinner size={22} />
             <div className="flex-1 min-w-0">
               <div className="font-display uppercase tracking-wide text-[15px]">{dateLong(L.date)}</div>
               <div className="text-[12.5px] text-muted truncate">
                 {sim.last ? (
                   <>
-                    {sim.last.won ? 'Победа' : 'Поражение'} · {sim.last.game.h} {sim.last.game.hs}:{sim.last.game.as} {sim.last.game.a}
+                    {sim.last.won ? '✅' : '❌'} {sim.last.game.h} {sim.last.game.hs}:{sim.last.game.as} {sim.last.game.a}
                     {sim.last.game.ot ? ` ${sim.last.game.ot}` : ''} · {sim.results.filter((r) => r.won).length}–{sim.results.filter((r) => !r.won).length}
                   </>
                 ) : (
@@ -46,11 +46,11 @@ export function SimOverlay() {
 }
 
 const OPTIONS: { mode: SimMode; label: string; sub: string; show?: (ph: string, afterDeadline: boolean) => boolean }[] = [
-  { mode: 'event', label: 'До следующего события', sub: 'Пауза при предложениях, травмах и важных датах' },
+  { mode: 'event', label: 'До следующего события', sub: 'Остановимся на предложениях, травмах и ключевых датах' },
   { mode: 'game', label: 'Следующий матч', sub: 'Сыграть до ближайшей игры вашей команды', show: (ph) => ph === 'regular' || ph === 'playoffs' || ph === 'preseason' },
-  { mode: 'day', label: 'Один день', sub: 'Прокрутить один день' },
+  { mode: 'day', label: 'Один день', sub: 'Медленно и внимательно' },
   { mode: 'week', label: 'Неделя', sub: '7 дней' },
-  { mode: 'deadline', label: 'До дедлайна обменов', sub: 'Дата закрытия обменов', show: (ph, a) => ph === 'regular' && !a },
+  { mode: 'deadline', label: 'До дедлайна обменов', sub: 'Последний шанс усилиться', show: (ph, a) => ph === 'regular' && !a },
   { mode: 'regular', label: 'До конца регулярки', sub: 'Без остановок до плей-офф', show: (ph) => ph === 'regular' || ph === 'preseason' },
   { mode: 'season', label: 'До конца сезона', sub: 'Плей-офф и вручение Кубка', show: (ph) => ph === 'regular' || ph === 'playoffs' },
 ];
@@ -71,17 +71,17 @@ export function SimDock() {
         <div className="flex gap-2 max-w-[560px] mx-auto pointer-events-auto">
           <button
             onClick={() => simulate(L.phase === 'freeagency' ? 'day' : 'event')}
-            className="press flex-1 h-[56px] rounded-xl primary-action flex items-center gap-2.5 px-3 min-w-0"
+            className="press flex-1 h-[56px] rounded-[20px] accent-bg flex items-center justify-center gap-2.5 shadow-[0_14px_40px_-10px_var(--accent)] text-white"
           >
             <Icon name="play" size={20} />
-            <div className="text-left leading-tight min-w-0">
-              <div className="font-semibold text-[15px]">{label}</div>
+            <div className="text-left leading-tight">
+              <div className="font-display uppercase tracking-wider text-[17px]">{label}</div>
               {ng && (ph === 'regular' || ph === 'playoffs') && (
-                <div className="text-[11.5px] text-slate-700 truncate">Матч {dateShort(ng.day)} · {ng.h === ut ? 'дома' : 'в гостях'} с {L.teams[ng.h === ut ? ng.a : ng.h]?.short ?? ''}</div>
+                <div className="text-[11.5px] text-white/80 -mt-0.5">след. матч: {dateShort(ng.day)} · {ng.h === ut ? 'дома' : 'в гостях'} с {L.teams[ng.h === ut ? ng.a : ng.h]?.short ?? ''}</div>
               )}
             </div>
           </button>
-          <button onClick={() => setOpen(true)} className="press w-[56px] h-[56px] rounded-xl glass-strong flex items-center justify-center" aria-label="Режимы">
+          <button onClick={() => setOpen(true)} className="press w-[56px] h-[56px] rounded-[20px] glass-strong flex items-center justify-center" aria-label="Режимы">
             <Icon name="ff" size={20} />
           </button>
         </div>

@@ -98,7 +98,7 @@ function postSeason(L: League) {
   champ.cups++;
   const final = po.series.find((x) => x.round === 4)!;
   const finalist = final.winner === final.hi ? final.lo : final.hi;
-  pushNews(L, { kind: 'league', title: `${champ.name} — обладатели Кубка Стэнли ${L.season + 1}!`, body: `В финале обыграны ${L.teams[finalist].name} (${Math.max(final.wHi, final.wLo)}–${Math.min(final.wHi, final.wLo)}).`, team: champ.id, important: true });
+  pushNews(L, { kind: 'league', title: `🏆 ${champ.name} — обладатели Кубка Стэнли ${L.season + 1}!`, body: `В финале обыграны ${L.teams[finalist].name} (${Math.max(final.wHi, final.wLo)}–${Math.min(final.wHi, final.wLo)}).`, team: champ.id, important: true });
   // Conn Smythe: best playoff performer on the finalists (mostly the champion)
   const pk = statKey(L.season, true);
   let conn: Player | null = null, cv = -1;
@@ -134,7 +134,7 @@ function postSeason(L: League) {
     if (result === 5) {
       L.gm.cups++;
       L.stops.push('champion');
-      social(L, `${ut.name} — обладатель Кубка Стэнли.`, { kind: 'fan', team: L.user });
+      social(L, `ЧЕМПИОНЫ! ${ut.name} выигрывают Кубок Стэнли! Парад в ${ut.city} уже завтра 🏆🎉`, { kind: 'fan', team: L.user });
     }
     pushMsg(L, {
       from: `${L.owner.name}, владелец`, kind: 'owner',

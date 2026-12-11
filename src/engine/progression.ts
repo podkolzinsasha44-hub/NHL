@@ -107,7 +107,7 @@ export function trainingCamp(L: League) {
     title: 'Итоги тренировочного лагеря',
     body: `Прибавили: ${up.map((r) => `${r.p.ln} ${r.d > 0 ? '+' : ''}${r.d}`).join(', ') || 'никто заметно'}.\nСдали: ${down.map((r) => `${r.p.ln} ${r.d}`).join(', ') || 'никто заметно'}.`,
   });
-  if (up[0] && up[0].d >= 5) social(L, `${up[0].p.fn} ${up[0].p.ln} прибавил ${up[0].d} пунктов рейтинга на сборах.`, { kind: 'insider', team: L.user, players: [up[0].p.id] });
+  if (up[0] && up[0].d >= 5) social(L, `${up[0].p.fn} ${up[0].p.ln} выглядит в лагере как новый игрок (+${up[0].d})`, { kind: 'insider', team: L.user, players: [up[0].p.id] });
 }
 
 /** Retirements happen after the playoffs. */

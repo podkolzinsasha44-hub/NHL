@@ -56,6 +56,7 @@ function TournamentCard({ T }: { T: Tournament }) {
   return (
     <Card className="mt-3">
       <div className="flex items-center gap-3">
+        <div className="text-[34px]">{T.kind === 'og' ? '🏅' : '🌍'}</div>
         <div className="flex-1 min-w-0">
           <div className="font-display uppercase text-[19px] leading-tight">{T.name}</div>
           <div className="text-[12.5px] text-muted">{T.host ? `${T.host} · ` : ''}{dateShort(T.start)} — {dateShort(T.end)} · {T.teams.length} сборных</div>
@@ -131,7 +132,7 @@ function GameRow({ g }: { g: IntlGame }) {
 
 function Games({ T }: { T: Tournament }) {
   const days = [...new Set(T.games.map((g) => g.day))].sort();
-  if (!T.games.length) return <Empty title="Расписания нет" />;
+  if (!T.games.length) return <Empty icon="🗓️" title="Расписания нет" />;
   return (
     <div className="flex flex-col gap-1.5 mt-3">
       {days.map((d) => T.games.filter((g) => g.day === d).map((g) => <GameRow key={g.id} g={g} />))}
@@ -141,7 +142,7 @@ function Games({ T }: { T: Tournament }) {
 
 function Playoff({ T }: { T: Tournament }) {
   const stages = ['q', 'qf', 'sf', 'bronze', 'final'].filter((s) => T.games.some((g) => g.stage === s));
-  if (!stages.length) return <Empty title="Плей-офф впереди" text={T.kind === 'wc' ? 'Четвертьфиналы: A1–B4, A2–B3, B1–A4, B2–A3; в полуфиналах — перепосев.' : 'Квалификация 5–12, затем четвертьфиналы с лучшей четвёркой.'} />;
+  if (!stages.length) return <Empty icon="🏆" title="Плей-офф впереди" text={T.kind === 'wc' ? 'Четвертьфиналы: A1–B4, A2–B3, B1–A4, B2–A3; в полуфиналах — перепосев.' : 'Квалификация 5–12, затем четвертьфиналы с лучшей четвёркой.'} />;
   return (
     <div>
       {stages.reverse().map((s) => (
@@ -182,7 +183,7 @@ function History({ L }: { L: League }) {
   const medals: Record<string, [number, number, number]> = {};
   for (const h of I.history) h.medals.forEach((c, i) => { (medals[c] ??= [0, 0, 0])[i]++; });
   const table = Object.entries(medals).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1] || b[1][2] - a[1][2]);
-  if (!I.history.length) return <Empty title="Медалистов пока нет" text="Здесь появятся медалисты чемпионатов мира и Олимпиад." />;
+  if (!I.history.length) return <Empty icon="📜" title="История пишется" text="Здесь появятся медалисты чемпионатов мира и Олимпиад." />;
   return (
     <div>
       <SectionTitle>Медальный зачёт</SectionTitle>
@@ -244,7 +245,7 @@ function CoachCard() {
           </div>
         ) : (
           <div className="flex items-center gap-3">
-
+            <div className="text-[30px]">🎽</div>
             <div className="flex-1"><div className="font-semibold text-[15px]">Возглавить сборную</div><div className="text-[12.5px] text-muted">Совмещайте работу GM клуба и тренера сборной: выбирайте состав на ЧМ и Олимпиаду.</div></div>
             <Button size="sm" variant="primary" onClick={() => setPick(true)}>Выбрать</Button>
           </div>
