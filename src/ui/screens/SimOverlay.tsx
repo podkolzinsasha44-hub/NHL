@@ -17,7 +17,7 @@ export function SimOverlay() {
       {sim && (
         <motion.div
           className="fixed inset-x-0 z-50 px-3"
-          style={{ bottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px)' }}
+          style={{ bottom: 'calc(var(--tabbar-total-h) + 10px)' }}
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
@@ -67,7 +67,7 @@ export function SimDock() {
   if (sim) return null;
   return (
     <>
-      <div className="fixed inset-x-0 z-30 px-4 pointer-events-none" style={{ bottom: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px)' }}>
+      <div className="fixed inset-x-0 z-30 px-4 pointer-events-none" style={{ bottom: 'calc(var(--tabbar-total-h) + 10px)' }}>
         <div className="flex gap-2 max-w-[560px] mx-auto pointer-events-auto">
           <button
             onClick={() => simulate(L.phase === 'freeagency' ? 'day' : 'event')}

@@ -100,7 +100,7 @@ export function Screen({
           </div>
         )}
         {children}
-        <div style={{ height: 'calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 96px)' }} />
+        <div style={{ height: 'calc(var(--tabbar-total-h) + 96px)' }} />
       </main>
     </div>
   );
@@ -122,12 +122,12 @@ export function TabBar({ badges }: { badges: Partial<Record<Tab, number>> }) {
   const setTab = useNav((s) => s.setTab);
   const pro = useGame((s) => s.L?.mode === 'player');
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 glass-strong border-x-0 border-b-0 pb-safe">
-      <div className="flex h-[56px] max-w-[560px] mx-auto">
+    <nav className="tabbar fixed bottom-0 inset-x-0 z-40 glass-strong">
+      <div className="flex h-[var(--tabbar-total-h)] max-w-[560px] mx-auto">
         {TABS.map((t) => {
           const active = t.id === tab;
           return (
-            <button key={t.id} onClick={() => setTab(t.id)} className="press relative flex-1 flex flex-col items-center justify-center gap-0.5" aria-label={(pro && PRO_LABELS[t.id]) || t.label}>
+            <button key={t.id} onClick={() => setTab(t.id)} className="tabbar-button press relative flex-1 flex flex-col items-center justify-center gap-0.5" aria-label={(pro && PRO_LABELS[t.id]) || t.label}>
               {active && <motion.div layoutId="tab-glow" className="absolute top-0 w-10 h-[3px] rounded-b-full accent-bg" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
               <Icon name={t.icon} size={24} className={active ? 'accent-text' : 'text-muted'} />
               <span className={cx('text-[10.5px] font-medium', active ? 'text-ink' : 'text-muted')}>{(pro && PRO_LABELS[t.id]) || t.label}</span>

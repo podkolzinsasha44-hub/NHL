@@ -20,12 +20,15 @@
   --team: #0a1428;
   --team2: #7fd3ff;
   --tabbar-h: 56px;
+  --tabbar-inset: env(safe-area-inset-bottom, 0px);
+  --tabbar-total-h: calc(var(--tabbar-h) + var(--tabbar-inset));
+  --app-edge-bg: #101520;
   color-scheme: dark;
 }
 
 html,
 body {
-  background: var(--color-bg);
+  background-color: var(--app-edge-bg);
   color: var(--color-ink);
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
@@ -80,6 +83,15 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.09);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
+}
+
+.tabbar {
+  background: linear-gradient(180deg, rgba(20, 28, 44, 0.94), var(--app-edge-bg));
+  border-width: 1px 0 0;
+}
+
+.tabbar-button {
+  padding-bottom: var(--tabbar-inset);
 }
 .hairline {
   border-color: rgba(255, 255, 255, 0.07);
