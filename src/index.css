@@ -20,7 +20,8 @@
   --team: #0a1428;
   --team2: #7fd3ff;
   --tabbar-h: 56px;
-  --tabbar-inset: env(safe-area-inset-bottom, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-inset: var(--safe-area-bottom);
   --tabbar-total-h: calc(var(--tabbar-h) + var(--tabbar-inset));
   --app-edge-bg: #101520;
   color-scheme: dark;
@@ -40,6 +41,22 @@ body,
 #root {
   height: 100%;
 }
+
+@media (display-mode: standalone) and (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  :root {
+    --tabbar-inset: max(0px, calc(var(--safe-area-bottom) - 24px));
+  }
+
+  @supports (height: 100lvh) {
+    #root {
+      position: relative;
+      /* Home Screen Safari can launch with a shorter layout viewport than the large viewport. */
+      height: 100lvh;
+      contain: layout;
+    }
+  }
+}
+
 body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
